@@ -44,6 +44,14 @@ jobs:
         run: npm ci
 
       # ---------------------------------------------------------
+      # GENERATE GITIGNORED CREDENTIALS FILE
+      # ---------------------------------------------------------
+      # cypress/support/credentials.js is intentionally not tracked. Tests
+      # import it, so recreate it from the GitHub Actions variables below.
+      - name: Generate Cypress credentials file
+        run: node scripts/create-credentials.js
+
+      # ---------------------------------------------------------
       # CLEAN PREVIOUS REPORTS
       # ---------------------------------------------------------
       - name: Clean previous Cypress reports
@@ -72,19 +80,23 @@ jobs:
             tags=${{ github.event.inputs.tags }}
 
         env:
-          CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
-          CYPRESS_BASE_URL: ${{ secrets.CYPRESS_BASE_URL }}
-          PRIMARY_POCKET_EMAIL: ${{ secrets.PRIMARY_POCKET_EMAIL }}
-          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
-          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
-          MAIL_CLIENT_ID: ${{ secrets.MAIL_CLIENT_ID }}
-          MAIL_TENANT_ID: ${{ secrets.MAIL_TENANT_ID }}
-          MAIL_CLIENT_SECRET: ${{ secrets.MAIL_CLIENT_SECRET }}
-          PRIMARY_POCKET_PASSWORD: ${{ secrets.PRIMARY_POCKET_PASSWORD }}
-          PRIMARY_POCKET_TOTP: ${{ secrets.PRIMARY_POCKET_TOTP }}
-          SUB_POCKET_EMAIL: ${{ secrets.SUB_POCKET_EMAIL }}
-          SUB_POCKET_PASSWORD: ${{ secrets.SUB_POCKET_PASSWORD }}
-          SUB_POCKET_TOTP: ${{ secrets.SUB_POCKET_TOTP }}
+          # Values come from GitHub Actions variables first, with the matching
+          # repository secret as a fallback. POCKET_STAGING_BASE_URL is the
+          # variable that drives the Cypress base URL (see cypress.config.js).
+          CYPRESS_RECORD_KEY: ${{ vars.CYPRESS_RECORD_KEY || secrets.CYPRESS_RECORD_KEY }}
+          POCKET_STAGING_BASE_URL: ${{ vars.POCKET_STAGING_BASE_URL || secrets.POCKET_STAGING_BASE_URL || secrets.CYPRESS_BASE_URL }}
+          CYPRESS_BASE_URL: ${{ vars.POCKET_STAGING_BASE_URL || secrets.POCKET_STAGING_BASE_URL || secrets.CYPRESS_BASE_URL }}
+          MAIL_USERNAME: ${{ vars.MAIL_USERNAME || secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD: ${{ vars.MAIL_PASSWORD || secrets.MAIL_PASSWORD }}
+          MAIL_CLIENT_ID: ${{ vars.MAIL_CLIENT_ID || secrets.MAIL_CLIENT_ID }}
+          MAIL_TENANT_ID: ${{ vars.MAIL_TENANT_ID || secrets.MAIL_TENANT_ID }}
+          MAIL_CLIENT_SECRET: ${{ vars.MAIL_CLIENT_SECRET || secrets.MAIL_CLIENT_SECRET }}
+          PRIMARY_POCKET_EMAIL: ${{ vars.PRIMARY_POCKET_EMAIL || secrets.PRIMARY_POCKET_EMAIL }}
+          PRIMARY_POCKET_PASSWORD: ${{ vars.PRIMARY_POCKET_PASSWORD || secrets.PRIMARY_POCKET_PASSWORD }}
+          PRIMARY_POCKET_TOTP: ${{ vars.PRIMARY_POCKET_TOTP || secrets.PRIMARY_POCKET_TOTP }}
+          SUB_POCKET_EMAIL: ${{ vars.SUB_POCKET_EMAIL || secrets.SUB_POCKET_EMAIL }}
+          SUB_POCKET_PASSWORD: ${{ vars.SUB_POCKET_PASSWORD || secrets.SUB_POCKET_PASSWORD }}
+          SUB_POCKET_TOTP: ${{ vars.SUB_POCKET_TOTP || secrets.SUB_POCKET_TOTP }}
 
       # ---------------------------------------------------------
       # GENERATE MOCHAWESOME REPORT
@@ -985,7 +997,7 @@ jobs:
       - name: Send Cypress result to Slack
         if: always()
         env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_WEBHOOK_URL: ${{ vars.SLACK_WEBHOOK_URL || secrets.SLACK_WEBHOOK_URL }}
         run: |
 
           REPORT_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/runs/${{ github.run_id }}/"

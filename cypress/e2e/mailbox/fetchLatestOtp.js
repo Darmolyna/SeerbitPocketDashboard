@@ -11,8 +11,8 @@
 //              https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
 //   - Mail:    GET https://graph.microsoft.com/v1.0/me/messages
 //
-// Environment variables (loaded by dotenv in cypress.config.js; injected as
-// GitHub Actions secrets in CI; never exposed to the test browser):
+// Environment variables (loaded by dotenv in cypress.config.js; injected from
+// GitHub Actions variables in CI; never exposed to the test browser):
 //
 //   MAIL_USERNAME    mailbox address, e.g. blessing.olaiya@seerbit.com
 //   MAIL_PASSWORD    the mailbox password (plain password - no 2FA app password)

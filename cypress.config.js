@@ -120,18 +120,23 @@ async function setupNodeEvents(on, config) {
     );
   }
 
+  // esbuild's `define` values must always be strings, even when the variable
+  // is unset.
+  const envDefine = (name) =>
+    JSON.stringify(process.env[name] ?? "");
+
   on(
     "file:preprocessor",
     createBundler({
       plugins: [createEsbuildPlugin(config)],
       define: {
         "process.env.NODE_ENV": '"development"',
-        "process.env.PRIMARY_POCKET_EMAIL": JSON.stringify(process.env.PRIMARY_POCKET_EMAIL),
-        "process.env.PRIMARY_POCKET_PASSWORD": JSON.stringify(process.env.PRIMARY_POCKET_PASSWORD),
-        "process.env.PRIMARY_POCKET_TOTP": JSON.stringify(process.env.PRIMARY_POCKET_TOTP),
-        "process.env.SUB_POCKET_EMAIL": JSON.stringify(process.env.SUB_POCKET_EMAIL),
-        "process.env.SUB_POCKET_PASSWORD": JSON.stringify(process.env.SUB_POCKET_PASSWORD),
-        "process.env.SUB_POCKET_TOTP": JSON.stringify(process.env.SUB_POCKET_TOTP),
+        "process.env.PRIMARY_POCKET_EMAIL": envDefine("PRIMARY_POCKET_EMAIL"),
+        "process.env.PRIMARY_POCKET_PASSWORD": envDefine("PRIMARY_POCKET_PASSWORD"),
+        "process.env.PRIMARY_POCKET_TOTP": envDefine("PRIMARY_POCKET_TOTP"),
+        "process.env.SUB_POCKET_EMAIL": envDefine("SUB_POCKET_EMAIL"),
+        "process.env.SUB_POCKET_PASSWORD": envDefine("SUB_POCKET_PASSWORD"),
+        "process.env.SUB_POCKET_TOTP": envDefine("SUB_POCKET_TOTP"),
       },
     })
   );
@@ -299,7 +304,11 @@ module.exports = defineConfig({
   screenshotOnRunFailure: true,
 
   expose: {
+    // POCKET_STAGING_BASE_URL comes from the GitHub Actions variable in CI;
+    // locally it can be set in .env, otherwise the develop URL is used.
     baseUrl:
+      process.env.POCKET_STAGING_BASE_URL ||
+      process.env.CYPRESS_BASE_URL ||
       "https://develop.d1vg8wvg97d1gx.amplifyapp.com/",
     bhhhaseUrl:
       "https://flow-v2.seerbitapi.com/",
