@@ -1,15 +1,15 @@
 const credentials = {
     primaryPocket: {
-        email: "test@seerbit.com",
-        password: "Test@123",
+        email: process.env.PRIMARY_POCKET_EMAIL || "test@seerbit.com",
+        password: process.env.PRIMARY_POCKET_PASSWORD || "Test@12354",
         // Google Authenticator secret (base32) shown when 2FA was set up for
         // this account - NOT the rotating 6-digit code.
-        totpSecret: "5OU6FN6C5JZ6KWXLQWP4ZY5EXG3HOEAV",
+        totpSecret: process.env.PRIMARY_POCKET_TOTP || "5OU6FN6C5JZ6KWXLQWP4ZY5EXG3HOEAV",
     },
     subPocket: {
-        email: "ayomide.afolabi@seerbit.com",
-        password: "Password@@1",
-        totpSecret: "",
+        email: process.env.SUB_POCKET_EMAIL || "ayomide.afolabi@seerbit.com",
+        password: process.env.SUB_POCKET_PASSWORD || "Password@@1",
+        totpSecret: process.env.SUB_POCKET_TOTP || "",
     },
 };
 

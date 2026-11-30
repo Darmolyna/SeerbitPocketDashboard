@@ -79,6 +79,11 @@ jobs:
           MAIL_CLIENT_ID: ${{ secrets.MAIL_CLIENT_ID }}
           MAIL_TENANT_ID: ${{ secrets.MAIL_TENANT_ID }}
           MAIL_CLIENT_SECRET: ${{ secrets.MAIL_CLIENT_SECRET }}
+          PRIMARY_POCKET_PASSWORD: ${{ secrets.PRIMARY_POCKET_PASSWORD }}
+          PRIMARY_POCKET_TOTP: ${{ secrets.PRIMARY_POCKET_TOTP }}
+          SUB_POCKET_EMAIL: ${{ secrets.SUB_POCKET_EMAIL }}
+          SUB_POCKET_PASSWORD: ${{ secrets.SUB_POCKET_PASSWORD }}
+          SUB_POCKET_TOTP: ${{ secrets.SUB_POCKET_TOTP }}
 
       # ---------------------------------------------------------
       # GENERATE MOCHAWESOME REPORT

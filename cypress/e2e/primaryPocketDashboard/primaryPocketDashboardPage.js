@@ -108,7 +108,7 @@ class PrimaryPocketDashboardPage {
                 .find(".space-y-0 > div > p"),
 
         seeAllTransactionsButton: () =>
-            cy.contains("button", "See all transactions"),
+            cy.contains("button", "Export Transactions"),
 
         exportTransactionsButton: () =>
             cy.contains("Export Transactions"),

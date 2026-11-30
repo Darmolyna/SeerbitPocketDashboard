@@ -124,6 +124,15 @@ async function setupNodeEvents(on, config) {
     "file:preprocessor",
     createBundler({
       plugins: [createEsbuildPlugin(config)],
+      define: {
+        "process.env.NODE_ENV": '"development"',
+        "process.env.PRIMARY_POCKET_EMAIL": JSON.stringify(process.env.PRIMARY_POCKET_EMAIL),
+        "process.env.PRIMARY_POCKET_PASSWORD": JSON.stringify(process.env.PRIMARY_POCKET_PASSWORD),
+        "process.env.PRIMARY_POCKET_TOTP": JSON.stringify(process.env.PRIMARY_POCKET_TOTP),
+        "process.env.SUB_POCKET_EMAIL": JSON.stringify(process.env.SUB_POCKET_EMAIL),
+        "process.env.SUB_POCKET_PASSWORD": JSON.stringify(process.env.SUB_POCKET_PASSWORD),
+        "process.env.SUB_POCKET_TOTP": JSON.stringify(process.env.SUB_POCKET_TOTP),
+      },
     })
   );
 
