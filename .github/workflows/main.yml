@@ -74,6 +74,7 @@ jobs:
         env:
           CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
           CYPRESS_BASE_URL: ${{ secrets.CYPRESS_BASE_URL }}
+          PRIMARY_POCKET_EMAIL: ${{ secrets.PRIMARY_POCKET_EMAIL }}
           MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
           MAIL_CLIENT_ID: ${{ secrets.MAIL_CLIENT_ID }}
