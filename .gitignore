@@ -15,3 +15,6 @@ public/
 
 # OS files
 .DS_Store
+
+# Cypress credentials - contains TOTP secret defaults (actual secrets come from GitHub Actions secrets)
+cypress/support/credentials.js
