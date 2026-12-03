@@ -3,6 +3,7 @@ import { Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import SubPocketDisbursementPage from "./transactions-disbursement-subpocketPage";
 import LoginPage from "../login/loginPage";
 import credentials from "../../support/credentials";
+import testData, { resolveTestData } from "../../support/testData";
 
 
 Given("I am logged into the Sub Pocket Dashboard", () => {
@@ -15,7 +16,7 @@ Given("I am logged into the Sub Pocket Dashboard", () => {
     LoginPage.enterPassword(credentials.subPocket.password);
     LoginPage.clickSignIn();
     LoginPage.completeOtpVerification();
-    cy.contains("JABARI INC.", { timeout: 60000 }).should("be.visible");
+    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
 }
 );
 
@@ -35,21 +36,39 @@ Then("the disbursement transactions table should display the correct columns and
 });
 
 
+When("I search using an existing disbursement reference", () => {
+    SubPocketDisbursementPage.captureFirstPaymentReference();
+});
+
+
 When("I search using a payment reference {string}", (reference) => {
-    SubPocketDisbursementPage.searchPaymentReference(reference);
+    SubPocketDisbursementPage.searchPaymentReference(
+        resolveTestData(reference)
+    );
 });
 
 
 Then(
     "I should see disbursement matching payment reference {string}",
     (reference) => {
-        SubPocketDisbursementPage.validateSearchByPaymentReference(reference);
+        SubPocketDisbursementPage.validateSearchByPaymentReference(
+            resolveTestData(reference)
+        );
     }
 );
 
 
+Then("only disbursement transactions matching the reference should be displayed", () => {
+    cy.get("@disbursementSearchTerm").then((reference) => {
+        SubPocketDisbursementPage.validateExistingPaymentReferenceResults(reference);
+    });
+});
+
+
 When("I search using a non-existent disbursement reference {string}", (reference) => {
-    SubPocketDisbursementPage.searchPaymentReference(reference);
+    SubPocketDisbursementPage.searchPaymentReference(
+        resolveTestData(reference)
+    );
 });
 
 

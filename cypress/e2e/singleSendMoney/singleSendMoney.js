@@ -3,6 +3,7 @@ import { Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import SingleSendMoneyPage from "./singleSendMoneyPage";
 import LoginPage from "../login/loginPage";
 import credentials from "../../support/credentials";
+import testData, { resolveTestData } from "../../support/testData";
 
 
 /* NAVIGATION */
@@ -16,7 +17,7 @@ Given("I am logged into the Primary Pocket Dashboard", () => {
     LoginPage.enterPassword(credentials.primaryPocket.password);
     LoginPage.clickSignIn();
     LoginPage.completeOtpVerification();
-    cy.contains("JABARI INC.", { timeout: 60000 }).should("be.visible");
+    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
 });
 
 Given("I navigate to the Send Money page", () => {
@@ -79,7 +80,7 @@ When("I click the Sub pocket button", () => {
 });
 
 When("I select the primary pocket {string}", (pocketId) => {
-    SingleSendMoneyPage.selectPrimaryPocket(pocketId);
+    SingleSendMoneyPage.selectPrimaryPocket(resolveTestData(pocketId));
 });
 
 When("I store the source pocket balance", () => {
@@ -107,7 +108,7 @@ Then("the transaction status in the disbursement table should match the success 
 });
 
 Then("the balance in the disbursement table should be correct", () => {
-    //SingleSendMoneyPage.validateBalanceInDisbursementTable();
+    SingleSendMoneyPage.validateBalanceInDisbursementTable();
 });
 
 Then("the charge amount in the disbursement table should be correct", () => {
@@ -123,7 +124,7 @@ Then("the charge transaction status in the disbursement table should match the s
 });
 
 Then("the balance after charge in the disbursement table should be correct", () => {
-    //SingleSendMoneyPage.validateBalanceAfterChargeInDisbursementTable();
+    SingleSendMoneyPage.validateBalanceAfterChargeInDisbursementTable();
 });
 
 When("I click the View Transaction History button", () => {
@@ -151,7 +152,7 @@ Then("the transaction details should show correct information", () => {
 });
 
 Then("the Print Receipt button should be visible", () => {
-    //SingleSendMoneyPage.validatePrintReceipt();
+    SingleSendMoneyPage.validatePrintReceipt();
 });
 
 Then("I capture the transaction details from the page", () => {
@@ -217,19 +218,19 @@ Then("I should see the Account name field", () => {
    ============================ */
 
 When("I enter pocket ID {string}", (pocketId) => {
-    SingleSendMoneyPage.enterPocketId(pocketId);
+    SingleSendMoneyPage.enterPocketId(resolveTestData(pocketId));
 });
 
 When("I enter amount {string}", (amount) => {
-    SingleSendMoneyPage.enterAmount(amount);
+    SingleSendMoneyPage.enterAmount(resolveTestData(amount));
 });
 
 When("I enter narration {string}", (narration) => {
-    SingleSendMoneyPage.enterNarration(narration);
+    SingleSendMoneyPage.enterNarration(resolveTestData(narration));
 });
 
 When("I enter account number {string}", (accountNumber) => {
-    SingleSendMoneyPage.enterAccountNumber(accountNumber);
+    SingleSendMoneyPage.enterAccountNumber(resolveTestData(accountNumber));
 });
 
 When("I select a bank", () => {

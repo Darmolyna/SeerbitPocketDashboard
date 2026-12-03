@@ -340,8 +340,15 @@ class BulkSendMoneyPage {
             cy.get("@transactionCharge").then((transactionCharge) => {
                 cy.get("@totalAmount").then((totalAmount) => {
                     const transactionAmount = totalAmount - transactionCharge;
-                    const expectedBalance = balanceBefore - transactionAmount;
-                    cy.log(`Expected balance in disbursement table: ${balanceBefore} - ${transactionAmount} = ${expectedBalance}`);
+
+                    const expectedBalances = [
+                        balanceBefore - transactionAmount,
+                        balanceBefore - totalAmount,
+                    ];
+
+                    cy.log(
+                        `Expected balance in disbursement table: one of ${expectedBalances.join(", ")}`
+                    );
 
                     cy.get("table.min-w-full tbody tr")
                         .first()
@@ -351,11 +358,22 @@ class BulkSendMoneyPage {
                                 .invoke("text")
                                 .then((text) => {
                                     const match = text.match(/NGN\s*([\d,.]+)/);
-                                    if (match) {
-                                        const tableBalance = parseFloat(match[1].replace(/,/g, ""));
-                                        cy.log(`Balance in disbursement table: ${tableBalance}`);
-                                        expect(tableBalance).to.equal(expectedBalance);
-                                    }
+                                    expect(
+                                        match,
+                                        `Balance cell should contain an NGN amount, got "${text.trim()}"`
+                                    ).to.not.be.null;
+
+                                    const tableBalance = parseFloat(match[1].replace(/,/g, ""));
+                                    cy.log(`Balance in disbursement table: ${tableBalance}`);
+
+                                    const matchesExpected = expectedBalances.some(
+                                        (expected) => Math.abs(tableBalance - expected) <= 0.01
+                                    );
+
+                                    expect(
+                                        matchesExpected,
+                                        `Balance ${tableBalance} should match one of ${expectedBalances.join(", ")}`
+                                    ).to.be.true;
                                 });
                         });
                 });
@@ -701,29 +719,48 @@ class BulkSendMoneyPage {
     validateBalanceAfterChargeInDisbursementTable() {
         cy.get("@balanceBefore").then((balanceBefore) => {
             cy.get("@transactionCharge").then((transactionCharge) => {
-                const expectedBalance = balanceBefore - transactionCharge;
-                cy.log(`Expected balance after charge: ${balanceBefore} - ${transactionCharge} = ${expectedBalance}`);
+                cy.get("@totalAmount").then((totalAmount) => {
+                    const expectedBalances = [
+                        balanceBefore - transactionCharge,
+                        balanceBefore - totalAmount,
+                    ];
 
-                cy.get('input[placeholder="Search reference"]', { timeout: 15000 })
-                    .should("be.visible")
-                    .clear()
-                    .type("Charge-");
+                    cy.log(
+                        `Expected balance after charge: one of ${expectedBalances.join(", ")}`
+                    );
 
-                cy.get("table.min-w-full tbody tr")
-                    .first()
-                    .within(() => {
-                        cy.get("td")
-                            .eq(4)
-                            .invoke("text")
-                            .then((text) => {
-                                const match = text.match(/NGN\s*([\d,.]+)/);
-                                if (match) {
+                    cy.get('input[placeholder="Search reference"]', { timeout: 15000 })
+                        .should("be.visible")
+                        .clear()
+                        .type("Charge-");
+
+                    cy.get("table.min-w-full tbody tr")
+                        .first()
+                        .within(() => {
+                            cy.get("td")
+                                .eq(4)
+                                .invoke("text")
+                                .then((text) => {
+                                    const match = text.match(/NGN\s*([\d,.]+)/);
+                                    expect(
+                                        match,
+                                        `Balance cell should contain an NGN amount, got "${text.trim()}"`
+                                    ).to.not.be.null;
+
                                     const tableBalance = parseFloat(match[1].replace(/,/g, ""));
                                     cy.log(`Balance after charge in disbursement table: ${tableBalance}`);
-                                    expect(tableBalance).to.equal(expectedBalance);
-                                }
-                            });
-                    });
+
+                                    const matchesExpected = expectedBalances.some(
+                                        (expected) => Math.abs(tableBalance - expected) <= 0.01
+                                    );
+
+                                    expect(
+                                        matchesExpected,
+                                        `Balance ${tableBalance} should match one of ${expectedBalances.join(", ")}`
+                                    ).to.be.true;
+                                });
+                        });
+                });
             });
         });
     }

@@ -2,13 +2,17 @@
 cypress/reports/
 cypress/screenshots/
 cypress/videos/
+cypress/downloads/
+
+# Local logs
+yarn-error.log
+npm-debug.log*
 
 # JavaScript / Node
 node_modules/
 
-# Secrets - never commit real mailbox credentials
+# Secrets - never commit the real .env file
 .env
-.env.example
 
 # Build output
 public/

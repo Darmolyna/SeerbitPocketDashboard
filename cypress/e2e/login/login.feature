@@ -17,8 +17,8 @@ Feature: Login Functionality for flow dashboard
 
     Examples:
   | account | result     |
-  | primary | JABARI INC. |
-  | sub     | JABARI INC. |
+  | primary | {{businessName}} |
+  | sub     | {{businessName}} |
 
   @login1
   Scenario Outline: Login with invalid credentials "<email>"

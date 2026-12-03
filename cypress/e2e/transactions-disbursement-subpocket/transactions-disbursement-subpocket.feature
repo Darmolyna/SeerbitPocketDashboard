@@ -14,18 +14,18 @@ Scenario: Validate disbursement transactions table structure
     Then the disbursement transactions table should display the correct columns and rows
 
 @subPocketDisbursement3
-Scenario Outline: Search disbursement by payment reference "<reference>"
-    When I search using a payment reference "<reference>"
-    Then I should see disbursement matching payment reference "<reference>"
+Scenario: Search disbursement by an existing payment reference
+    When I search using an existing disbursement reference
+    Then only disbursement transactions matching the reference should be displayed
 
-Examples:
-    | reference           | result                |
-    | JIN-S52960165394    | matching transactions |
-    | 9999999999          | no transactions       |
+@subPocketDisbursement3b
+Scenario: Search disbursement by a non-existent payment reference
+    When I search using a payment reference "{{invalidReference}}"
+    Then I should see disbursement matching payment reference "{{invalidReference}}"
 
 @subPocketDisbursement4
 Scenario: Search disbursement transactions with a non-existent reference
-    When I search using a non-existent disbursement reference "9999999999"
+    When I search using a non-existent disbursement reference "{{invalidReference}}"
     Then no disbursement transactions should be displayed
 
 @subPocketDisbursement5

@@ -32,7 +32,7 @@ Feature: Bulk Send Money
     @bulkSendMoney4
     Scenario: File upload success on Bank transfer bulk
         When I select Bank Transfer to Send Money
-        And I select "SBP0018808" as the source pocket
+        And I select "{{fundedPocketId}}" as the source pocket
         And I upload the "bulk_bank_transfer.xlsx" file
         Then the "bulk_bank_transfer.xlsx" file should be uploaded successfully
         And the Continue button should be enabled
@@ -49,7 +49,7 @@ Feature: Bulk Send Money
     @bulkSendMoney6
     Scenario: File upload success on Sub Pocket bulk
         When I select Sub Pocket to Send Money
-        And I select "SBP0018808" as the source pocket
+        And I select "{{fundedPocketId}}" as the source pocket
         And I upload the "bulk_pocket_to_subpocket.xlsx" file
         Then the "bulk_pocket_to_subpocket.xlsx" file should be uploaded successfully
         And the Continue button should be enabled
@@ -61,7 +61,7 @@ Feature: Bulk Send Money
     @bulkSendMoney7
     Scenario: Successful Bulk Bank Transfer from Primary Pocket
         When I select Bank Transfer to Send Money
-        And I select "SBP0018808" as the source pocket
+        And I select "{{fundedPocketId}}" as the source pocket
         And I store the source pocket balance
         And I upload the "bulk_bank_transfer.xlsx" file
         Then the "bulk_bank_transfer.xlsx" file should be uploaded successfully
@@ -92,7 +92,7 @@ Feature: Bulk Send Money
     @bulkSendMoney8
     Scenario: Successful Bulk Sub Pocket Transfer from Primary Pocket
         When I select Sub Pocket to Send Money
-        And I select "SBP0018808" as the source pocket
+        And I select "{{fundedPocketId}}" as the source pocket
         And I store the source pocket balance
         And I upload the "bulk_pocket_to_subpocket.xlsx" file
         Then the "bulk_pocket_to_subpocket.xlsx" file should be uploaded successfully
@@ -123,7 +123,7 @@ Feature: Bulk Send Money
     @bulkSendMoney9
     Scenario: Invalid OTP error message on Bulk Bank Transfer
         When I select Bank Transfer to Send Money
-        And I select "SBP0018808" as the source pocket
+        And I select "{{fundedPocketId}}" as the source pocket
         And I upload the "bulk_bank_transfer.xlsx" file
         Then the "bulk_bank_transfer.xlsx" file should be uploaded successfully
         And the Continue button should be enabled

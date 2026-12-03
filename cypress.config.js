@@ -137,6 +137,35 @@ async function setupNodeEvents(on, config) {
         "process.env.SUB_POCKET_EMAIL": envDefine("SUB_POCKET_EMAIL"),
         "process.env.SUB_POCKET_PASSWORD": envDefine("SUB_POCKET_PASSWORD"),
         "process.env.SUB_POCKET_TOTP": envDefine("SUB_POCKET_TOTP"),
+        // Test data overrides (see cypress/support/testData.js).
+        "process.env.TEST_BUSINESS_NAME": envDefine("TEST_BUSINESS_NAME"),
+        "process.env.TEST_BANK_NAME": envDefine("TEST_BANK_NAME"),
+        "process.env.TEST_BANK_ACCOUNT_NUMBER": envDefine("TEST_BANK_ACCOUNT_NUMBER"),
+        "process.env.TEST_OVERLONG_BANK_ACCOUNT_NUMBER": envDefine("TEST_OVERLONG_BANK_ACCOUNT_NUMBER"),
+        "process.env.TEST_PRIMARY_POCKET_ID": envDefine("TEST_PRIMARY_POCKET_ID"),
+        "process.env.TEST_FUNDED_POCKET_ID": envDefine("TEST_FUNDED_POCKET_ID"),
+        "process.env.TEST_SECONDARY_POCKET_ID": envDefine("TEST_SECONDARY_POCKET_ID"),
+        "process.env.TEST_VALIDATION_POCKET_ID": envDefine("TEST_VALIDATION_POCKET_ID"),
+        "process.env.TEST_USD_POCKET_ID": envDefine("TEST_USD_POCKET_ID"),
+        "process.env.TEST_XOF_POCKET_ID_1": envDefine("TEST_XOF_POCKET_ID_1"),
+        "process.env.TEST_XOF_POCKET_ID_2": envDefine("TEST_XOF_POCKET_ID_2"),
+        "process.env.TEST_GHS_POCKET_ID": envDefine("TEST_GHS_POCKET_ID"),
+        "process.env.TEST_XOF_POCKET_ID_3": envDefine("TEST_XOF_POCKET_ID_3"),
+        "process.env.TEST_XAF_POCKET_ID": envDefine("TEST_XAF_POCKET_ID"),
+        "process.env.TEST_XOF_POCKET_ID_4": envDefine("TEST_XOF_POCKET_ID_4"),
+        "process.env.TEST_DESTINATION_SUBPOCKET_ID": envDefine("TEST_DESTINATION_SUBPOCKET_ID"),
+        "process.env.TEST_SEARCHED_SUBPOCKET_ID": envDefine("TEST_SEARCHED_SUBPOCKET_ID"),
+        "process.env.TEST_INVALID_SUBPOCKET_ID": envDefine("TEST_INVALID_SUBPOCKET_ID"),
+        "process.env.TEST_INVALID_POCKET_ID": envDefine("TEST_INVALID_POCKET_ID"),
+        "process.env.TEST_NON_POCKET_SEARCH_TERM": envDefine("TEST_NON_POCKET_SEARCH_TERM"),
+        "process.env.TEST_INVALID_REFERENCE": envDefine("TEST_INVALID_REFERENCE"),
+        "process.env.TEST_TRANSFER_AMOUNT": envDefine("TEST_TRANSFER_AMOUNT"),
+        "process.env.TEST_TRANSFER_NARRATION": envDefine("TEST_TRANSFER_NARRATION"),
+        "process.env.TEST_BANK_TRANSFER_NARRATION": envDefine("TEST_BANK_TRANSFER_NARRATION"),
+        "process.env.TEST_INSUFFICIENT_AMOUNT": envDefine("TEST_INSUFFICIENT_AMOUNT"),
+        "process.env.TEST_SUBPOCKET_FILTER_EMAIL": envDefine("TEST_SUBPOCKET_FILTER_EMAIL"),
+        "process.env.TEST_FILTER_START_DATE": envDefine("TEST_FILTER_START_DATE"),
+        "process.env.TEST_FILTER_END_DATE": envDefine("TEST_FILTER_END_DATE"),
       },
     })
   );
@@ -310,8 +339,6 @@ module.exports = defineConfig({
       process.env.POCKET_STAGING_BASE_URL ||
       process.env.CYPRESS_BASE_URL ||
       "https://develop.d1vg8wvg97d1gx.amplifyapp.com/",
-    bhhhaseUrl:
-      "https://flow-v2.seerbitapi.com/",
   },
 
   retries: {

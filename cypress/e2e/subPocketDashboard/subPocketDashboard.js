@@ -3,6 +3,7 @@ import SubPocketDashboardPage from "./subPocketDashboardPage";
 import PrimaryPocketDashboardPage from "../primaryPocketDashboard/primaryPocketDashboardPage";
 import LoginPage from "../login/loginPage";
 import credentials from "../../support/credentials";
+import testData from "../../support/testData";
 
 
 /* NAVIGATION */
@@ -16,7 +17,7 @@ Given("I am logged into the Sub Pocket Dashboard", () => {
     LoginPage.enterPassword(credentials.subPocket.password);
     LoginPage.clickSignIn();
     LoginPage.completeOtpVerification();
-    cy.contains("JABARI INC.", { timeout: 60000 }).should("be.visible");
+    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
 }
 );
 

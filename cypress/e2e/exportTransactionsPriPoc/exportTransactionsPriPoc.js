@@ -4,6 +4,7 @@ import ExportTransactionsPriPocPage from "./exportTransactionsPriPocPage";
 import LoginPage from "../login/loginPage";
 import credentials from "../../support/credentials";
 import PrimaryPocketFundingPage from "../transactions-funding-primary/transactions-funding-primaryPage";
+import testData from "../../support/testData";
 
 
 Given("I am logged into the Primary Pocket Dashboard", () => {
@@ -16,7 +17,7 @@ Given("I am logged into the Primary Pocket Dashboard", () => {
     LoginPage.enterPassword(credentials.primaryPocket.password);
     LoginPage.clickSignIn();
     LoginPage.completeOtpVerification();
-    cy.contains("JABARI INC.", { timeout: 60000 }).should("be.visible");
+    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
 }
 );
 Then("I navigate to the Funding Transactions page", () => {

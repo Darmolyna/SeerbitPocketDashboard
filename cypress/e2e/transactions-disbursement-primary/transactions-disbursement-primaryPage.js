@@ -136,6 +136,27 @@ class PrimaryPocketDisbursementPage {
 
     }
 
+    captureFirstPaymentReference() {
+
+        this.elements.paymentReferenceLinks()
+            .first()
+            .invoke("text")
+            .then((text) => {
+
+                const reference = text.trim().split("...")[0];
+
+                expect(reference).not.to.be.empty;
+
+                cy.wrap(reference).as("disbursementSearchTerm");
+
+                cy.log(`Searching for disbursement reference: ${reference}`);
+
+                this.searchPaymentReference(reference);
+
+            });
+
+    }
+
     clickExport() {
 
         this.elements.exportButton()
@@ -483,6 +504,44 @@ class PrimaryPocketDisbursementPage {
                     .should("have.length.greaterThan", 0);
 
             });
+
+        });
+
+    }
+
+    validateExistingPaymentReferenceResults(reference) {
+
+        // Searching by payment reference reflects in the URL query string.
+        cy.url().should("include", `disbursement_reference=${reference}`);
+
+        const emptyMessage = "Oops, we have nothing to show!";
+
+        // The reference was read from the table, so the search must return
+        // at least one row instead of the empty state.
+        cy.get("body", { timeout: 20000 }).should(($body) => {
+
+            expect(
+                $body.text(),
+                `Search for existing reference "${reference}" returned no transactions`
+            ).not.to.include(emptyMessage);
+
+            expect(
+                Cypress.$("table tbody tr td").length,
+                `Search for existing reference "${reference}" should return rows`
+            ).to.be.at.least(6);
+
+        });
+
+        this.loopAllPages(() => {
+
+            cy.get("tbody tr a[href*='/transactions/']")
+                .should("have.length.greaterThan", 0)
+                .each(($link) => {
+
+                    expect(Cypress.$( $link ).attr("href"))
+                        .to.include(reference);
+
+                });
 
         });
 

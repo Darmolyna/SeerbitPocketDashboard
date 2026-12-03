@@ -1,3 +1,5 @@
+import testData from "../../support/testData";
+
 class SubPocketSendMoneyPage {
 
     // ============================
@@ -142,7 +144,7 @@ class SubPocketSendMoneyPage {
             .click();
 
         cy.get(".py-1\\! button span")
-            .contains("ACCESS BANK")
+            .contains(testData.bankName)
             .click();
     }
 

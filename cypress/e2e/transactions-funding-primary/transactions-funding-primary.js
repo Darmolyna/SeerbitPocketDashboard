@@ -3,6 +3,7 @@ import { Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import PrimaryPocketFundingPage from "./transactions-funding-primaryPage";
 import LoginPage from "../login/loginPage";
 import credentials from "../../support/credentials";
+import testData, { resolveTestData } from "../../support/testData";
 
 
 Given("I am logged into the Primary Pocket Dashboard", () => {
@@ -15,7 +16,7 @@ Given("I am logged into the Primary Pocket Dashboard", () => {
     LoginPage.enterPassword(credentials.primaryPocket.password);
     LoginPage.clickSignIn();
     LoginPage.completeOtpVerification();
-    cy.contains("JABARI INC.", { timeout: 60000 }).should("be.visible");
+    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
 }
 );
 Then("I navigate to the Funding Transactions page", () => {
@@ -32,7 +33,7 @@ Then("I should see the Funding Transactions page", () => {
 
 When("I search using a Pocket ID {string}", (pocketId) => {
 
-    PrimaryPocketFundingPage.searchPocketId(pocketId);
+    PrimaryPocketFundingPage.searchPocketId(resolveTestData(pocketId));
 
 });
 
@@ -43,14 +44,14 @@ Then(
 
         PrimaryPocketFundingPage.validateSearchResults(
             result,
-            pocketId
+            resolveTestData(pocketId)
         );
 
     }
 );
 
 
-When("I search transactions using a payment reference", () => {
+When("I search using an existing payment reference", () => {
 
     PrimaryPocketFundingPage.captureFirstPaymentReference();
 
@@ -59,7 +60,7 @@ When("I search transactions using a payment reference", () => {
 
 When("I search using a payment reference {string}", (reference) => {
 
-    PrimaryPocketFundingPage.searchPaymentReference(reference);
+    PrimaryPocketFundingPage.searchPaymentReference(resolveTestData(reference));
 
 });
 
@@ -68,7 +69,9 @@ Then(
     "I should see transactions funding matching payment reference {string}",
     (reference) => {
 
-        PrimaryPocketFundingPage.validateSearchByPaymentReference(reference);
+        PrimaryPocketFundingPage.validateSearchByPaymentReference(
+            resolveTestData(reference)
+        );
 
     }
 );

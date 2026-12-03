@@ -37,7 +37,7 @@ class PrimaryPocketDashboardPage {
 
         createSubPocketPageTitle: () => cy.contains("h1", "Create pocket account"),
 
-        convertFundsPageTitle: () => cy.contains('', ''),
+        convertFundsPageTitle: () => cy.contains("h1, h2, h3", /convert/i),
 
 
 

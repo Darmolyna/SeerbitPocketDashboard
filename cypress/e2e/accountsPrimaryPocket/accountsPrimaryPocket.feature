@@ -33,17 +33,17 @@ Feature: Primary Pocket Accounts Page
 
     Examples:
       | pocketId   | currency | fundingAccount | fundingBank |
-      | SBP0000829 | NGN      | 6207068634     | 9PSB        |
-      | SBP0013153 | USD      | EMPTY          | EMPTY       |
-      | SBP0013794 | XOF      | EMPTY          | EMPTY       |
-      | SBP0014320 | XOF      | EMPTY          | EMPTY       |
-      | SBP0014681 | GHS      | EMPTY          | EMPTY       |
-      | SBP0016070 | XOF      | EMPTY          | EMPTY       |
-      | SBP0016109 | XAF      | EMPTY          | EMPTY       |
-      | SBP0016110 | XOF      | EMPTY          | EMPTY       |
-      | SBP0017144 | NGN      | 7750187620     | WEMA        |
-      | SBP0017146 | NGN      | 4565882902     | FIDELITY    |
-      | SBP0018808 | NGN      | EMPTY          | EMPTY       |
+      | {{validationPocketId}} | NGN      | 6207068634     | 9PSB        |
+      | {{usdPocketId}} | USD      | EMPTY          | EMPTY       |
+      | {{xofPocketId1}} | XOF      | EMPTY          | EMPTY       |
+      | {{xofPocketId2}} | XOF      | EMPTY          | EMPTY       |
+      | {{ghsPocketId}} | GHS      | EMPTY          | EMPTY       |
+      | {{xofPocketId3}} | XOF      | EMPTY          | EMPTY       |
+      | {{xafPocketId}} | XAF      | EMPTY          | EMPTY       |
+      | {{xofPocketId4}} | XOF      | EMPTY          | EMPTY       |
+      | {{secondaryPocketId}} | NGN      | 7750187620     | WEMA        |
+      | {{primaryPocketId}} | NGN      | 4565882902     | FIDELITY    |
+      | {{fundedPocketId}} | NGN      | EMPTY          | EMPTY       |
 
   @accountsPrimaryPocket4
   Scenario: Validate the balance and subpocket summary cards
@@ -66,17 +66,17 @@ Feature: Primary Pocket Accounts Page
 
     Examples:
       | subpocketId   | hasResult |
-      | SBP0020711    | true      |
-      | SBP0020694    | true      |
-      | 11223344565   | false     |
-      | SBP9999999    | false     |
+      | {{searchedSubPocketId}}    | true      |
+      | {{destinationSubPocketId}}    | true      |
+      | {{nonPocketSearchTerm}}   | false     |
+      | {{invalidSubPocketId}}    | false     |
 
   @accountsPrimaryPocket9
   Scenario Outline: Create a sub pocket for primary pocket "<pocketId>"
     Given I open the primary pocket switcher
     When I select the primary pocket "<pocketId>"
     Then the selected primary pocket should be "<pocketId>"
-    And the business header should show JABARI INC. and PRIMARY POCKET
+    And the business header should show the business name and PRIMARY POCKET
     When I click the Create a Subpocket button
     Then I should see the create sub pocket form
     When I fill the create sub pocket form with random data
@@ -85,17 +85,17 @@ Feature: Primary Pocket Accounts Page
 
     Examples:
       | pocketId   |
-      | SBP0017144 |
-      | SBP0000829 |
-      | SBP0018808 |
-      | SBP0017146 |
+      | {{secondaryPocketId}} |
+      | {{validationPocketId}} |
+      | {{fundedPocketId}} |
+      | {{primaryPocketId}} |
 
   @accountsPrimaryPocket10
   Scenario: Filter sub pockets by email address and date range
     Given I am on the Accounts page
     When I open the Filter sub pockets modal
     Then I should see the Filter Subpockets modal
-    When I filter sub pockets by email "ayomide.afolabi@seerbit.com"
-    And I filter sub pockets by date range from "2025-01-01" to "2026-12-31"
+    When I filter sub pockets by email "{{subPocketFilterEmail}}"
+    And I filter sub pockets by date range from "{{filterStartDate}}" to "{{filterEndDate}}"
     And I apply the filter
     Then I should see the filtered results

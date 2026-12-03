@@ -3,6 +3,7 @@ import { Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import AccountsPrimaryPocketPage from "./accountsPrimaryPocketPage";
 import LoginPage from "../login/loginPage";
 import credentials from "../../support/credentials";
+import testData, { resolveTestData } from "../../support/testData";
 
 Given("I am logged into the Primary Pocket Dashboard", () => {
     cy.viewport(1800, 1000);
@@ -12,7 +13,7 @@ Given("I am logged into the Primary Pocket Dashboard", () => {
     LoginPage.enterPassword(credentials.primaryPocket.password);
     LoginPage.clickSignIn();
     LoginPage.completeOtpVerification();
-    cy.contains("JABARI INC.", { timeout: 60000 }).should("be.visible");
+    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
 });
 
 Given("I navigate to the Accounts page", () => {
@@ -31,7 +32,7 @@ Then("I should see the Accounts sidebar menu is active", () => {
     AccountsPrimaryPocketPage.validateAccountsMenuActive();
 });
 
-Then("the business header should show JABARI INC. and PRIMARY POCKET", () => {
+Then("the business header should show the business name and PRIMARY POCKET", () => {
     AccountsPrimaryPocketPage.validateBusinessHeader();
 });
 
@@ -68,14 +69,15 @@ Then("each primary pocket should have a valid SBP ID and currency code", () => {
 });
 
 When("I select the primary pocket {string}", (pocketId) => {
-    AccountsPrimaryPocketPage.selectPocketById(pocketId);
+    AccountsPrimaryPocketPage.selectPocketById(resolveTestData(pocketId));
 });
 
 Then('the selected primary pocket should be {string}', (pocketId) => {
-    AccountsPrimaryPocketPage.validateSelectedPocket(pocketId);
+    AccountsPrimaryPocketPage.validateSelectedPocket(resolveTestData(pocketId));
 });
 
 Then('the dashboard should reflect the selected primary pocket {string} with currency {string}', (pocketId, currency) => {
+    AccountsPrimaryPocketPage.validateSelectedPocket(resolveTestData(pocketId));
     AccountsPrimaryPocketPage.validateDashboardReflectsPocket(currency);
 });
 
@@ -92,7 +94,10 @@ Then("the Funding Accounts section should show account details or an empty state
 });
 
 Then('the Funding Accounts section should show the funding account {string} and bank {string}', (fundingAccount, fundingBank) => {
-    AccountsPrimaryPocketPage.validateFundingAccounts(fundingAccount, fundingBank);
+    AccountsPrimaryPocketPage.validateFundingAccounts(
+        resolveTestData(fundingAccount),
+        resolveTestData(fundingBank)
+    );
 });
 
 Then("the Subpocket table should show data or the empty state", () => {
@@ -120,11 +125,14 @@ Then("the Subpocket table should display the correct headers", () => {
 });
 
 When("I search for a Subpocket ID {string}", (subPocketId) => {
-    AccountsPrimaryPocketPage.searchSubPocketId(subPocketId);
+    AccountsPrimaryPocketPage.searchSubPocketId(resolveTestData(subPocketId));
 });
 
 Then('the search result for {string} should have data {string}', (subPocketId, hasResult) => {
-    AccountsPrimaryPocketPage.validateSearchResult(subPocketId, hasResult);
+    AccountsPrimaryPocketPage.validateSearchResult(
+        resolveTestData(subPocketId),
+        hasResult
+    );
 });
 
 Then("I should see the no sub pockets found message", () => {
@@ -160,11 +168,14 @@ Then("I should see the Filter Subpockets modal", () => {
 });
 
 When('I filter sub pockets by email {string}', (email) => {
-    AccountsPrimaryPocketPage.filterByEmail(email);
+    AccountsPrimaryPocketPage.filterByEmail(resolveTestData(email));
 });
 
 When('I filter sub pockets by date range from {string} to {string}', (from, to) => {
-    AccountsPrimaryPocketPage.filterByDateRange(from, to);
+    AccountsPrimaryPocketPage.filterByDateRange(
+        resolveTestData(from),
+        resolveTestData(to)
+    );
 });
 
 When("I apply the filter", () => {

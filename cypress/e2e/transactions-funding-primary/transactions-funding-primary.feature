@@ -16,22 +16,20 @@ Scenario Outline: Search transaction by Pocket ID "<pocketId>"
 
 Examples:
     | pocketId     | result                    |
-    | SBP0018808   | matching transactions     |
-    | SBP0017146   | matching transactions     |
-    | SBP0017144   | matching transactions     |
-    | 9999999999   | no transactions           |
+    | {{fundedPocketId}}   | matching transactions     |
+    | {{primaryPocketId}}   | matching transactions     |
+    | {{secondaryPocketId}}   | matching transactions     |
+    | {{invalidPocketId}}   | no transactions           |
 
 @transactionFunding3
-Scenario Outline: Search transactions funding by payment reference "<reference>"
-    When I search using a payment reference "<reference>"
-    Then I should see transactions funding matching payment reference "<reference>"
+Scenario: Search transactions funding by an existing payment reference
+    When I search using an existing payment reference
+    Then only transactions matching the payment reference should be displayed
 
-Examples:
-    | reference                             | result                    |
-    | JIN-S54184569908_XFER-C           | matching transactions     |
-    | 000017260828092034265485097205-C                           | matching transactions     |
-    | JIN-S16013439124-C               |matching transactions     |
-    | 9999999999                      |no transactions                |
+@transactionFunding3b
+Scenario: Search transactions funding by a non-existent payment reference
+    When I search using a payment reference "{{invalidReference}}"
+    Then I should see transactions funding matching payment reference "{{invalidReference}}"
 
 @transactionFunding4   
 Scenario Outline: Filter transactions by Date Range "<dateRange>"

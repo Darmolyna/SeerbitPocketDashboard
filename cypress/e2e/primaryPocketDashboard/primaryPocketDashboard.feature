@@ -34,7 +34,7 @@ Scenario: Verify Quick action section Send Money, Convert Funds and Create a sub
 
 @primaryPocketDashboard4
 Scenario: Validate Exchange rate section and see all our rate page
-        Ans I should see the Exchange Rates section
+        And I should see the Exchange Rates section
         And I should see the Currency and Rate headers
         Then every currency should have a corresponding exchange rate
         When I click on See all our rates

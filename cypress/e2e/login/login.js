@@ -1,6 +1,7 @@
 import { Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import LoginPage from "./loginPage";
 import credentials from "../../support/credentials";
+import { resolveTestData } from "../../support/testData";
 
 /* NAVIGATION */
 Given("I navigate to the login page", () => {
@@ -38,12 +39,14 @@ When("I enter the login OTP for the {string} pocket", (account) => {
 
 /* LOGIN RESULT VALIDATION */
 Then("the system should display {string}", (result) => {
-    if (result === "Blessing Staging") {
+    const expected = resolveTestData(result);
+
+    if (expected === "Blessing Staging") {
         cy.get('span')
             .should('be.visible')
-            .and('contain', result)
+            .and('contain', expected)
     } else {
-        cy.contains(result, { timeout: 60000 }).should('be.visible');
+        cy.contains(expected, { timeout: 60000 }).should('be.visible');
     }
 })
 

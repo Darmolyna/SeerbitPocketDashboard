@@ -20,7 +20,7 @@ Scenario: Search for an existing transaction reference
 
 @subPocketFunding4
 Scenario: Search transactions with a non-existent reference
-    When I search using a non-existent payment reference "9999999999"
+    When I search using a non-existent payment reference "{{invalidReference}}"
     Then no funding transactions should be displayed
 
 @subPocketFunding5

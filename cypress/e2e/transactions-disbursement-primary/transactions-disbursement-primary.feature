@@ -16,22 +16,20 @@ Scenario Outline: Search transaction by Pocket ID "<pocketId>"
 
 Examples:
     | pocketId     | result                    |
-    | SBP0018808   | matching transactions     |
-    | SBP0017146   | matching transactions     |
-    | SBP0017144   | matching transactions     |
-    | 9999999999   | no transactions           |
+    | {{fundedPocketId}}   | matching transactions     |
+    | {{primaryPocketId}}   | matching transactions     |
+    | {{secondaryPocketId}}   | matching transactions     |
+    | {{invalidPocketId}}   | no transactions           |
 
 @transactionDisbursement30
-Scenario Outline: Search disbursement by payment reference "<reference>"
-    When I search using a payment reference "<reference>"
-    Then I should see disbursement matching payment reference "<reference>"
+Scenario: Search disbursement by an existing payment reference
+    When I search using an existing disbursement reference
+    Then only disbursement transactions matching the reference should be displayed
 
-Examples:
-    | reference                             | result                    |
-    | Charge-F0006640830-qpc4jk             | matching transactions     |
-    | F0006640830                           | matching transactions     |
-    | JIN-S49745200465                      | matching transactions     |
-    | 9999999999   | no transactions           |
+@transactionDisbursement30b
+Scenario: Search disbursement by a non-existent payment reference
+    When I search using a payment reference "{{invalidReference}}"
+    Then I should see disbursement matching payment reference "{{invalidReference}}"
 
 @transactionDisbursement3
 Scenario: Filter transactions by Payment Reference

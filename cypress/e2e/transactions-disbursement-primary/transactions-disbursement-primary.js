@@ -4,6 +4,7 @@ import PrimaryPocketDisbursementPage from "./transactions-disbursement-primaryPa
 import PrimaryPocketFundingPage from "../transactions-funding-primary/transactions-funding-primaryPage";
 import LoginPage from "../login/loginPage";
 import credentials from "../../support/credentials";
+import testData, { resolveTestData } from "../../support/testData";
 
 
 Given("I am logged into the Primary Pocket Dashboard", () => {
@@ -16,7 +17,7 @@ Given("I am logged into the Primary Pocket Dashboard", () => {
     LoginPage.enterPassword(credentials.primaryPocket.password);
     LoginPage.clickSignIn();
     LoginPage.completeOtpVerification();
-    cy.contains("JABARI INC.", { timeout: 60000 }).should("be.visible");
+    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
 }
 );
 Then("I navigate to the Disbursement Transactions page", () => {
@@ -33,14 +34,23 @@ Then("I should see the Disbursement Transactions page", () => {
 
 When("I search using a Pocket ID {string}", (pocketId) => {
 
-    PrimaryPocketDisbursementPage.searchPocketId(pocketId);
+    PrimaryPocketDisbursementPage.searchPocketId(resolveTestData(pocketId));
+
+});
+
+
+When("I search using an existing disbursement reference", () => {
+
+    PrimaryPocketDisbursementPage.captureFirstPaymentReference();
 
 });
 
 
 When("I search using a payment reference {string}", (reference) => {
 
-    PrimaryPocketDisbursementPage.searchPaymentReference(reference);
+    PrimaryPocketDisbursementPage.searchPaymentReference(
+        resolveTestData(reference)
+    );
 
 });
 
@@ -49,10 +59,21 @@ Then(
     "I should see disbursement matching payment reference {string}",
     (reference) => {
 
-        PrimaryPocketDisbursementPage.validatePaymentReferenceResults(reference);
+        PrimaryPocketDisbursementPage.validatePaymentReferenceResults(
+            resolveTestData(reference)
+        );
 
     }
 );
+
+
+Then("only disbursement transactions matching the reference should be displayed", () => {
+
+    cy.get("@disbursementSearchTerm").then((reference) => {
+        PrimaryPocketDisbursementPage.validateExistingPaymentReferenceResults(reference);
+    });
+
+});
 
 
 Then(
@@ -61,7 +82,7 @@ Then(
 
         PrimaryPocketDisbursementPage.validateSearchResults(
             result,
-            pocketId
+            resolveTestData(pocketId)
         );
 
     }

@@ -53,7 +53,7 @@ class LoginPage {
     //=========================================
 
     visit() {
-        cy.visit('https://develop.d1vg8wvg97d1gx.amplifyapp.com/')
+        cy.visit(Cypress.expose("baseUrl"))
     }
 
     enterEmail(email) {

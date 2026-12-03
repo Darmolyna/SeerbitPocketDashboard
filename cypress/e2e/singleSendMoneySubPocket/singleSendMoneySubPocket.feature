@@ -45,27 +45,27 @@ Feature: Single Send Money (Sub Pocket)
 
     @subPocketSendMoney5
     Scenario: Continue button is disabled when Bank is not selected
-        When I enter account number "0780290893"
+        When I enter account number "{{bankAccountNumber}}"
         And I enter amount "5000"
         And I enter narration "Bank transfer test"
         Then the Continue button should be disabled
 
     @subPocketSendMoney6
     Scenario: Continue button is disabled when Amount is empty
-        When I enter account number "0780290893"
+        When I enter account number "{{bankAccountNumber}}"
         And I select a bank
         And I enter narration "Bank transfer test"
         Then the Continue button should be disabled
 
     @subPocketSendMoney7
     Scenario: Account name auto-generates after valid account number and bank selection
-        When I enter account number "0780290893"
+        When I enter account number "{{bankAccountNumber}}"
         And I select a bank
         Then the account name should be auto-generated
 
     @subPocketSendMoney8
     Scenario: Account number limited to 10 digits
-        When I enter account number "078029089301"
+        When I enter account number "{{overlongBankAccountNumber}}"
         Then the account number field should contain only 10 digits
 
     # ============================
@@ -74,10 +74,10 @@ Feature: Single Send Money (Sub Pocket)
 
     @subPocketSendMoney9
     Scenario: Successful Bank transfer single send money
-        When I enter account number "0780290893"
+        When I enter account number "{{bankAccountNumber}}"
         And I select a bank
-        And I enter amount "1"
-        And I enter narration "Automated bank transfer"
+        And I enter amount "{{transferAmount}}"
+        And I enter narration "{{bankTransferNarration}}"
         And I click the Continue button
         Then I should see the transaction confirmation page
         When I click the Continue button on confirmation page
@@ -89,18 +89,18 @@ Feature: Single Send Money (Sub Pocket)
 
     @subPocketSendMoney10
     Scenario: Insufficient pocket balance for payout on Bank transfer
-        When I enter account number "0780290893"
+        When I enter account number "{{bankAccountNumber}}"
         And I select a bank
-        And I enter amount "999999"
+        And I enter amount "{{insufficientAmount}}"
         And I enter narration "Insufficient balance test"
         And I click the Continue button
         Then I should see the insufficient balance error
 
     @subPocketSendMoney11
     Scenario: Invalid OTP error message on Bank transfer
-        When I enter account number "0780290893"
+        When I enter account number "{{bankAccountNumber}}"
         And I select a bank
-        And I enter amount "1"
+        And I enter amount "{{transferAmount}}"
         And I enter narration "Invalid OTP test"
         And I click the Continue button
         Then I should see the transaction confirmation page
@@ -117,7 +117,7 @@ Feature: Single Send Money (Sub Pocket)
 
     @subPocketSendMoney12
     Scenario: Cancel button clears the send money form on the Single tab
-        When I enter account number "0780290893"
+        When I enter account number "{{bankAccountNumber}}"
         And I enter amount "1000"
         And I enter narration "Cancel test"
         And I click the Cancel button

@@ -1,3 +1,5 @@
+import testData from "../../support/testData";
+
 class AccountsPrimaryPocketPage {
 
     // ============================
@@ -324,7 +326,7 @@ class AccountsPrimaryPocketPage {
     }
 
     validateBusinessHeader() {
-        cy.contains("h2", "JABARI INC.", { timeout: 60000 }).should("be.visible");
+        cy.contains("h2", testData.businessName, { timeout: 60000 }).should("be.visible");
         cy.contains("p", "PRIMARY POCKET", { timeout: 60000 }).should("be.visible");
     }
 

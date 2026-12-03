@@ -3,6 +3,7 @@ import { Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import SubPocketSendMoneyPage from "./singleSendMoneySubPocketPage";
 import LoginPage from "../login/loginPage";
 import credentials from "../../support/credentials";
+import testData, { resolveTestData } from "../../support/testData";
 
 
 /* NAVIGATION */
@@ -16,7 +17,7 @@ Given("I am logged into the Sub Pocket Dashboard", () => {
     LoginPage.enterPassword(credentials.subPocket.password);
     LoginPage.clickSignIn();
     LoginPage.completeOtpVerification();
-    cy.contains("JABARI INC.", { timeout: 60000 }).should("be.visible");
+    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
 });
 
 Given("I navigate to the Send Money page", () => {
@@ -83,7 +84,7 @@ Then("the source pocket should display a balance", () => {
    ============================ */
 
 When("I enter account number {string}", (accountNumber) => {
-    SubPocketSendMoneyPage.enterAccountNumber(accountNumber);
+    SubPocketSendMoneyPage.enterAccountNumber(resolveTestData(accountNumber));
 });
 
 When("I select a bank", () => {
@@ -91,11 +92,11 @@ When("I select a bank", () => {
 });
 
 When("I enter amount {string}", (amount) => {
-    SubPocketSendMoneyPage.enterAmount(amount);
+    SubPocketSendMoneyPage.enterAmount(resolveTestData(amount));
 });
 
 When("I enter narration {string}", (narration) => {
-    SubPocketSendMoneyPage.enterNarration(narration);
+    SubPocketSendMoneyPage.enterNarration(resolveTestData(narration));
 });
 
 When("I click the Continue button", () => {

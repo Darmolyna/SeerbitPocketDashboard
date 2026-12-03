@@ -3,6 +3,7 @@ import { Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import SubPocketFundingPage from "./transactions-funding-subpocketPage";
 import LoginPage from "../login/loginPage";
 import credentials from "../../support/credentials";
+import testData, { resolveTestData } from "../../support/testData";
 
 
 Given("I am logged into the Sub Pocket Dashboard", () => {
@@ -15,7 +16,7 @@ Given("I am logged into the Sub Pocket Dashboard", () => {
     LoginPage.enterPassword(credentials.subPocket.password);
     LoginPage.clickSignIn();
     LoginPage.completeOtpVerification();
-    cy.contains("JABARI INC.", { timeout: 60000 }).should("be.visible");
+    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
 }
 );
 
@@ -55,7 +56,7 @@ Then("only funding transactions matching the reference should be displayed", () 
 
 When("I search using a non-existent payment reference {string}", (reference) => {
 
-    SubPocketFundingPage.searchPaymentReference(reference);
+    SubPocketFundingPage.searchPaymentReference(resolveTestData(reference));
 
 });
 

@@ -68,18 +68,18 @@ Feature: Single Send Money Primary Pocket
     @singleSendMoney7
     Scenario: Continue button is disabled when Amount is empty on Sub pocket form
         When I click the Sub pocket button
-        And I enter pocket ID "SBP0000829"
+        And I enter pocket ID "{{validationPocketId}}"
         And I enter narration "Test transfer"
         Then the Continue button should be disabled
 
     @singleSendMoney8
     Scenario: Successful Sub pocket single transfer
         When I click the Sub pocket button
-        And I select the primary pocket "SBP0017146"
+        And I select the primary pocket "{{primaryPocketId}}"
         And I store the source pocket balance
-        And I enter pocket ID "SBP0020694"
-        And I enter amount "1"
-        And I enter narration "Automated test transfer"
+        And I enter pocket ID "{{destinationSubPocketId}}"
+        And I enter amount "{{transferAmount}}"
+        And I enter narration "{{transferNarration}}"
         And I click the Continue button
         Then I should see the transaction confirmation page
         And I should capture the transaction charge
@@ -116,9 +116,9 @@ Feature: Single Send Money Primary Pocket
     @singleSendMoney8a
     Scenario: Insufficient pocket balance for payout on Sub pocket transfer
         When I click the Sub pocket button
-        And I select the primary pocket "SBP0018808"
-        And I enter pocket ID "SBP0020694"
-        And I enter amount "999999"
+        And I select the primary pocket "{{fundedPocketId}}"
+        And I enter pocket ID "{{destinationSubPocketId}}"
+        And I enter amount "{{insufficientAmount}}"
         And I enter narration "Insufficient balance test"
         And I click the Continue button
         Then I should see the insufficient balance error
@@ -126,9 +126,9 @@ Feature: Single Send Money Primary Pocket
     @singleSendMoney8b
     Scenario: Same pocket transfer not allowed error on Sub pocket transfer
         When I click the Sub pocket button
-        And I select the primary pocket "SBP0017146"
-        And I enter pocket ID "SBP0017146"
-        And I enter amount "1"
+        And I select the primary pocket "{{primaryPocketId}}"
+        And I enter pocket ID "{{primaryPocketId}}"
+        And I enter amount "{{transferAmount}}"
         And I enter narration "Same pocket transfer test"
         And I click the Continue button
         Then I should see the transaction confirmation page
@@ -143,9 +143,9 @@ Feature: Single Send Money Primary Pocket
     @singleSendMoney8c
     Scenario: Invalid OTP error message on Sub pocket transfer
         When I click the Sub pocket button
-        And I select the primary pocket "SBP0017146"
-        And I enter pocket ID "SBP0020694"
-        And I enter amount "1"
+        And I select the primary pocket "{{primaryPocketId}}"
+        And I enter pocket ID "{{destinationSubPocketId}}"
+        And I enter amount "{{transferAmount}}"
         And I enter narration "Invalid OTP test"
         And I click the Continue button
         Then I should see the transaction confirmation page
@@ -175,15 +175,15 @@ Feature: Single Send Money Primary Pocket
     @singleSendMoney11
     Scenario: Continue button is disabled when Bank is not selected on Bank transfer
         When I click the Bank transfer button
-        And I enter account number "0780290893"
-        And I enter amount "5000"
+        And I enter account number "{{bankAccountNumber}}"
+        And I enter amount "50"
         And I enter narration "Bank transfer test"
         Then the Continue button should be disabled
 
     @singleSendMoney12
     Scenario: Continue button is disabled when Amount is empty on Bank transfer form
         When I click the Bank transfer button
-        And I enter account number "0780290893"
+        And I enter account number "{{bankAccountNumber}}"
         And I select a bank
         And I enter narration "Bank transfer test"
         Then the Continue button should be disabled
@@ -191,24 +191,24 @@ Feature: Single Send Money Primary Pocket
     @singleSendMoney13
     Scenario: Account name auto-generates after valid account number and bank selection
         When I click the Bank transfer button
-        And I enter account number "0780290893"
+        And I enter account number "{{bankAccountNumber}}"
         And I select a bank
         Then the account name should be auto-generated
 
     @singleSendMoney14
     Scenario: Account number limited to 10 digits
         When I click the Bank transfer button
-        And I enter account number "078029089301"
+        And I enter account number "{{overlongBankAccountNumber}}"
         Then the account number field should contain only 10 digits
 
     @singleSendMoney15
     Scenario: Successful Bank transfer single send money
         When I click the Bank transfer button
-        And I select the primary pocket "SBP0017146"
-        And I enter account number "0780290893"
+        And I select the primary pocket "{{primaryPocketId}}"
+        And I enter account number "{{bankAccountNumber}}"
         And I select a bank
-        And I enter amount "1"
-        And I enter narration "Automated bank transfer"
+        And I enter amount "{{transferAmount}}"
+        And I enter narration "{{bankTransferNarration}}"
         And I click the Continue button
         Then I should see the transaction confirmation page
         When I click the Continue button on confirmation page
@@ -225,7 +225,7 @@ Feature: Single Send Money Primary Pocket
     @singleSendMoney16
     Scenario: Cancel button navigates back on Sub pocket form
         When I click the Sub pocket button
-        And I enter pocket ID "SBP0000829"
+        And I enter pocket ID "{{validationPocketId}}"
         And I enter amount "1000"
         And I click the Cancel button
         Then I should be navigated away from the send money form

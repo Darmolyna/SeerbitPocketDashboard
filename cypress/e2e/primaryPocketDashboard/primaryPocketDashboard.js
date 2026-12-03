@@ -2,6 +2,7 @@ import { Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import PrimaryPocketDashboardPage from "./primaryPocketDashboardPage";
 import LoginPage from "../login/loginPage";
 import credentials from "../../support/credentials";
+import testData from "../../support/testData";
 
 
 /* NAVIGATION */
@@ -15,7 +16,7 @@ Given("I am logged into the Primary Pocket Dashboard", () => {
     LoginPage.enterPassword(credentials.primaryPocket.password);
     LoginPage.clickSignIn();
     LoginPage.completeOtpVerification();
-    cy.contains("JABARI INC.", { timeout: 60000 }).should("be.visible");
+    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
 }
 );
 
@@ -82,9 +83,9 @@ When("I click the convert funds button", () => {
 });
 
 Then("I should see the convert funds page", () => {
-    // PrimaryPocketDashboardPage.verifyConvertFundsPage();
+    PrimaryPocketDashboardPage.verifyConvertFundsPage();
 
-    // cy.go("back");
+    cy.go("back");
 });
 
 When("I click the create a sub pocket button", () => {
@@ -132,7 +133,8 @@ Then("I should be redirected to the Exchange Rates page", () => {
 
 
     cy.url().should("include", "/exchange-rate");
-    PrimaryPocketDashboardPage.elements.exchangeRatePageHeader();
+    PrimaryPocketDashboardPage.elements.exchangeRatePageHeader()
+        .should("be.visible");
 });
 
 Then("I validate that every currency conversion row should contain valid data in Exchange rate page", () => {

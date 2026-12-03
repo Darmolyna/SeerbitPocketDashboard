@@ -3,6 +3,7 @@ import { Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import BulkSendMoneyPage from "./bulkSendMoneyPage";
 import LoginPage from "../login/loginPage";
 import credentials from "../../support/credentials";
+import testData, { resolveTestData } from "../../support/testData";
 
 Given("I am logged into the Primary Pocket Dashboard", () => {
     cy.viewport(1800, 1000);
@@ -12,7 +13,7 @@ Given("I am logged into the Primary Pocket Dashboard", () => {
     LoginPage.enterPassword(credentials.primaryPocket.password);
     LoginPage.clickSignIn();
     LoginPage.completeOtpVerification();
-    cy.contains("JABARI INC.", { timeout: 60000 }).should("be.visible");
+    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
 });
 
 When("I navigate to the Send Money page", () => {
@@ -55,7 +56,7 @@ When("I select Sub Pocket to Send Money", () => {
 });
 
 When("I select {string} as the source pocket", (pocketId) => {
-    BulkSendMoneyPage.selectPrimaryPocket(pocketId);
+    BulkSendMoneyPage.selectPrimaryPocket(resolveTestData(pocketId));
 });
 
 When("I store the source pocket balance", () => {

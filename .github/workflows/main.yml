@@ -1,6 +1,6 @@
 name: Pocket Dashboard Tests
 
-run-name: "${{ github.event.client_payload.author }} - ${{ github.event.client_payload.message }}"
+run-name: "Pocket tests - ${{ github.ref_name }} by ${{ github.actor }}"
 
 on:
   push:
@@ -97,6 +97,35 @@ jobs:
           SUB_POCKET_EMAIL: ${{ vars.SUB_POCKET_EMAIL || secrets.SUB_POCKET_EMAIL }}
           SUB_POCKET_PASSWORD: ${{ vars.SUB_POCKET_PASSWORD || secrets.SUB_POCKET_PASSWORD }}
           SUB_POCKET_TOTP: ${{ vars.SUB_POCKET_TOTP || secrets.SUB_POCKET_TOTP }}
+          # Optional overrides for the staging data in cypress/support/testData.js.
+          TEST_BUSINESS_NAME: ${{ vars.TEST_BUSINESS_NAME || secrets.TEST_BUSINESS_NAME }}
+          TEST_BANK_NAME: ${{ vars.TEST_BANK_NAME || secrets.TEST_BANK_NAME }}
+          TEST_BANK_ACCOUNT_NUMBER: ${{ vars.TEST_BANK_ACCOUNT_NUMBER || secrets.TEST_BANK_ACCOUNT_NUMBER }}
+          TEST_OVERLONG_BANK_ACCOUNT_NUMBER: ${{ vars.TEST_OVERLONG_BANK_ACCOUNT_NUMBER || secrets.TEST_OVERLONG_BANK_ACCOUNT_NUMBER }}
+          TEST_PRIMARY_POCKET_ID: ${{ vars.TEST_PRIMARY_POCKET_ID || secrets.TEST_PRIMARY_POCKET_ID }}
+          TEST_FUNDED_POCKET_ID: ${{ vars.TEST_FUNDED_POCKET_ID || secrets.TEST_FUNDED_POCKET_ID }}
+          TEST_SECONDARY_POCKET_ID: ${{ vars.TEST_SECONDARY_POCKET_ID || secrets.TEST_SECONDARY_POCKET_ID }}
+          TEST_VALIDATION_POCKET_ID: ${{ vars.TEST_VALIDATION_POCKET_ID || secrets.TEST_VALIDATION_POCKET_ID }}
+          TEST_USD_POCKET_ID: ${{ vars.TEST_USD_POCKET_ID || secrets.TEST_USD_POCKET_ID }}
+          TEST_XOF_POCKET_ID_1: ${{ vars.TEST_XOF_POCKET_ID_1 || secrets.TEST_XOF_POCKET_ID_1 }}
+          TEST_XOF_POCKET_ID_2: ${{ vars.TEST_XOF_POCKET_ID_2 || secrets.TEST_XOF_POCKET_ID_2 }}
+          TEST_GHS_POCKET_ID: ${{ vars.TEST_GHS_POCKET_ID || secrets.TEST_GHS_POCKET_ID }}
+          TEST_XOF_POCKET_ID_3: ${{ vars.TEST_XOF_POCKET_ID_3 || secrets.TEST_XOF_POCKET_ID_3 }}
+          TEST_XAF_POCKET_ID: ${{ vars.TEST_XAF_POCKET_ID || secrets.TEST_XAF_POCKET_ID }}
+          TEST_XOF_POCKET_ID_4: ${{ vars.TEST_XOF_POCKET_ID_4 || secrets.TEST_XOF_POCKET_ID_4 }}
+          TEST_DESTINATION_SUBPOCKET_ID: ${{ vars.TEST_DESTINATION_SUBPOCKET_ID || secrets.TEST_DESTINATION_SUBPOCKET_ID }}
+          TEST_SEARCHED_SUBPOCKET_ID: ${{ vars.TEST_SEARCHED_SUBPOCKET_ID || secrets.TEST_SEARCHED_SUBPOCKET_ID }}
+          TEST_INVALID_SUBPOCKET_ID: ${{ vars.TEST_INVALID_SUBPOCKET_ID || secrets.TEST_INVALID_SUBPOCKET_ID }}
+          TEST_INVALID_POCKET_ID: ${{ vars.TEST_INVALID_POCKET_ID || secrets.TEST_INVALID_POCKET_ID }}
+          TEST_NON_POCKET_SEARCH_TERM: ${{ vars.TEST_NON_POCKET_SEARCH_TERM || secrets.TEST_NON_POCKET_SEARCH_TERM }}
+          TEST_INVALID_REFERENCE: ${{ vars.TEST_INVALID_REFERENCE || secrets.TEST_INVALID_REFERENCE }}
+          TEST_TRANSFER_AMOUNT: ${{ vars.TEST_TRANSFER_AMOUNT || secrets.TEST_TRANSFER_AMOUNT }}
+          TEST_TRANSFER_NARRATION: ${{ vars.TEST_TRANSFER_NARRATION || secrets.TEST_TRANSFER_NARRATION }}
+          TEST_BANK_TRANSFER_NARRATION: ${{ vars.TEST_BANK_TRANSFER_NARRATION || secrets.TEST_BANK_TRANSFER_NARRATION }}
+          TEST_INSUFFICIENT_AMOUNT: ${{ vars.TEST_INSUFFICIENT_AMOUNT || secrets.TEST_INSUFFICIENT_AMOUNT }}
+          TEST_SUBPOCKET_FILTER_EMAIL: ${{ vars.TEST_SUBPOCKET_FILTER_EMAIL || secrets.TEST_SUBPOCKET_FILTER_EMAIL }}
+          TEST_FILTER_START_DATE: ${{ vars.TEST_FILTER_START_DATE || secrets.TEST_FILTER_START_DATE }}
+          TEST_FILTER_END_DATE: ${{ vars.TEST_FILTER_END_DATE || secrets.TEST_FILTER_END_DATE }}
 
       # ---------------------------------------------------------
       # GENERATE MOCHAWESOME REPORT
@@ -1028,6 +1057,11 @@ jobs:
             CLOUD_URL="$REPORT_URL"
           fi
 
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "::warning::SLACK_WEBHOOK_URL is not set; skipping Slack notification."
+            exit 0
+          fi
+
           TEXT=$(jq -nr \
             --arg icon "$ICON" \
             --arg status "$STATUS" \
@@ -1072,9 +1106,12 @@ jobs:
             --data "$PAYLOAD")
 
           echo "$RESPONSE"
-          if ! echo "$RESPONSE" | jq -e 'has("ok") and .ok == true' > /dev/null 2>&1 \
-             && ! echo "$RESPONSE" | jq -r '.text // "x"' > /dev/null 2>&1; then
-            echo "::error::Slack message may have failed: $RESPONSE"
+
+          # Slack incoming webhooks return the plain text "ok" on success.
+          NORMALIZED_RESPONSE=$(printf '%s' "$RESPONSE" | tr -d '[:space:]')
+
+          if [ "$NORMALIZED_RESPONSE" != "ok" ]; then
+            echo "::error::Slack message failed: $RESPONSE"
             exit 1
           fi
 
