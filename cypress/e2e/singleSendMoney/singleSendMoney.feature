@@ -85,7 +85,7 @@ Feature: Single Send Money Primary Pocket
         And I should capture the transaction charge
         When I click the Continue button on confirmation page
         Then I should see the OTP verification page
-        When I enter the authenticator code
+        When I fetch the OTP from my email
         Then all OTP fields should be filled
         When I click the Continue button after OTP
         Then I should see a successful transaction page
@@ -135,7 +135,7 @@ Feature: Single Send Money Primary Pocket
         And I should capture the transaction charge
         When I click the Continue button on confirmation page
         Then I should see the OTP verification page
-        When I enter the authenticator code
+        When I fetch the OTP from my email
         Then all OTP fields should be filled
         When I click the Continue button after OTP
         Then I should see the same pocket transfer not allowed error
@@ -212,8 +212,12 @@ Feature: Single Send Money Primary Pocket
         And I click the Continue button
         Then I should see the transaction confirmation page
         When I click the Continue button on confirmation page
-        Then I should see the OTP verification page
+        Then I should see the authenticator verification page
         When I enter the authenticator code
+        Then all OTP fields should be filled
+        When I click the Continue button after OTP
+        Then I should see the OTP verification page
+        When I fetch the OTP from my email
         Then all OTP fields should be filled
         When I click the Continue button after OTP
         Then I should see a successful transaction page

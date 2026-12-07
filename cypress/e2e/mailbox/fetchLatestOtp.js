@@ -212,7 +212,39 @@ function messageText(message) {
     return [subject, textBody].filter(Boolean).join(" ");
 }
 
-function extractOtp(text, term) {
+function extractSeerbitOtp(html) {
+    if (!html) {
+        return null;
+    }
+
+    // The Seerbit OTP email renders the code in a dedicated block, e.g.
+    //   <p class="x_otp"><span>510279</span></p>
+    // Read that block first so we do not accidentally pick up another 6-digit
+    // number (amount, account reference, timer, etc.) from the surrounding email.
+    const block = html.match(
+        /<p[^>]*class="(?:[^"]*\s)?(?:x_)?otp(?:\s[^"]*)?"[^>]*>([\s\S]*?)<\/p>/i
+    );
+
+    if (block) {
+        const digits = String(block[1])
+            .replace(/<[^>]*>/g, " ")
+            .match(/(?<!\d)(\d{6})(?!\d)/);
+
+        if (digits) {
+            return digits[1];
+        }
+    }
+
+    return null;
+}
+
+function extractOtp(text, term, html = "") {
+    // Prefer the explicit Seerbit OTP block when the raw HTML body is available.
+    const seerbitOtp = extractSeerbitOtp(html);
+    if (seerbitOtp) {
+        return seerbitOtp;
+    }
+
     const primaryMatch = text.match(
         /(?:one[\s-]*time\s*(?:passcode|password)|authentication\s*code|otp|passcode|verification\s*code)[^0-9]{0,40}?(?<!\d)(\d{6})(?!\d)/i
     );
@@ -273,6 +305,7 @@ async function fetchLatestOtp({ term = "Seerbit", timeout = 60000 } = {}) {
                 const from = message.from && message.from.emailAddress
                     ? message.from.emailAddress.address
                     : "";
+                const rawBody = (message.body && message.body.content) || "";
                 const text = messageText(message);
                 const haystack = `${from} ${message.subject || ""} ${text}`.toLowerCase();
 
@@ -280,7 +313,7 @@ async function fetchLatestOtp({ term = "Seerbit", timeout = 60000 } = {}) {
                     continue;
                 }
 
-                const match = extractOtp(text, term);
+                const match = extractOtp(text, term, rawBody);
                 if (match) {
                     code = match;
                     break;
@@ -297,7 +330,12 @@ async function fetchLatestOtp({ term = "Seerbit", timeout = 60000 } = {}) {
         }
 
         if (!code) {
-            await sleep(SLEEP_MS);
+            // Do not sleep past the deadline, otherwise the task can run longer
+            // than the timeout configured on cy.task.
+            const remaining = deadline - Date.now();
+            if (remaining > 0) {
+                await sleep(Math.min(SLEEP_MS, remaining));
+            }
         }
     }
 
@@ -311,4 +349,4 @@ async function fetchLatestOtp({ term = "Seerbit", timeout = 60000 } = {}) {
     return code;
 }
 
-module.exports = { fetchLatestOtp, acquireAccessToken, listMessages };
+module.exports = { fetchLatestOtp, acquireAccessToken, listMessages, extractOtp, extractSeerbitOtp };

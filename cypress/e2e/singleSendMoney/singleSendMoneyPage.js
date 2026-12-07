@@ -137,11 +137,17 @@ class SingleSendMoneyPage {
         insufficientBalanceError: () =>
             cy.contains("Insufficient pocket balance for payout"),
 
+        // Authenticator Verification page (transaction 2FA before the emailed OTP)
+        authenticatorPageTitle: (options) =>
+            cy.contains("h2", "Authenticator Verification", options),
+        authenticatorMessage: (options) =>
+            cy.contains("Open your authenticator app and enter the 6-digit code", options),
+
         // OTP Page
         otpPageTitle: (options) =>
-            cy.contains("h2", "Authenticator Verification", options),
+            cy.contains("h2", "Enter One Time Passcode", options),
         otpMessage: (options) =>
-            cy.contains("Open your authenticator app and enter the 6-digit code", options),
+            cy.contains("Please enter the 6-digit OTP sent to", options),
         otpInputs: () =>
             cy.get('input[inputmode="numeric"][maxlength="1"]'),
         resendOtp: () =>
@@ -1304,6 +1310,19 @@ class SingleSendMoneyPage {
     validateInsufficientBalanceError() {
         cy.contains("p", /Insufficient pocket balance for payout|Insufficient pocket balance/, { timeout: 30000 })
             .should("be.visible");
+    }
+
+    // Authenticator Verification page (transaction 2FA before the emailed OTP)
+
+    validateAuthenticatorPage() {
+        this.elements.authenticatorPageTitle({ timeout: 30000 })
+            .should("be.visible");
+
+        this.elements.authenticatorMessage({ timeout: 30000 })
+            .should("be.visible");
+
+        cy.get('input[inputmode="numeric"][maxlength="1"]', { timeout: 30000 })
+            .should("have.length", 6);
     }
 
     // OTP Page

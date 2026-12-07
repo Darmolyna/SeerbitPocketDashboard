@@ -4,8 +4,16 @@
 // never in test code.
 class MailboxPage {
 
-    fetchLatestOtp(term, timeout = 60000) {
-        return cy.task("fetchLatestOtp", { term, timeout });
+    fetchLatestOtp(term, timeout = 120000) {
+        // Fetch immediately; the mailbox is polled only until `timeout`. The
+        // cy.task timeout is slightly longer so the task can report its real
+        // result (or its own "no OTP email found" error) instead of being cut
+        // off at the same instant.
+        return cy.task(
+            "fetchLatestOtp",
+            { term, timeout },
+            { timeout: timeout + 30000 }
+        );
     }
 
 }

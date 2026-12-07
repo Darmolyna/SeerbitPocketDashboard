@@ -305,6 +305,10 @@ Then("I should see the same pocket transfer not allowed error", () => {
    OTP VERIFICATION
    ============================ */
 
+Then("I should see the authenticator verification page", () => {
+    SingleSendMoneyPage.validateAuthenticatorPage();
+});
+
 Then("I should see the OTP verification page", () => {
     SingleSendMoneyPage.validateOtpPage();
 });

@@ -2,9 +2,10 @@ import { When } from "@badeball/cypress-cucumber-preprocessor";
 import MailboxPage from "./mailboxPage";
 import LoginPage from "../login/loginPage";
 
-// Pocket now authorises transactions with Google Authenticator (TOTP) instead
-// of an emailed OTP. The secret resolved during login is reused here, so the
-// step works for whichever account logged in (primary or sub pocket).
+// Legacy Google Authenticator (TOTP) step, kept for any flow that still uses
+// authenticator codes. The secret resolved during login is reused here, so the
+// step works for whichever account logged in (primary or sub pocket). The
+// send-money flows now use the emailed OTP step further down this file.
 When("I enter the authenticator code", () => {
     const secret = LoginPage.currentTotpSecret;
 
@@ -33,16 +34,26 @@ When("I enter the authenticator code", () => {
 // the Node process, the app page stays on screen the whole time) and types
 // the code into the OTP fields.
 When("I fetch the OTP from my email", () => {
-    return MailboxPage.fetchLatestOtp("Seerbit").then(
+    // Fetch the OTP immediately, allowing up to 2 minutes for the email to arrive.
+    return MailboxPage.fetchLatestOtp("Seerbit", 120000).then(
         (otp) => {
+            const code = String(otp ?? "").trim();
+
+            if (!/^\d{6}$/.test(code)) {
+                throw new Error(
+                    `The OTP email was found, but a 6-digit code could not be read ` +
+                    `from it (received ${code.length} character(s) instead).`
+                );
+            }
+
             // Do not log the actual OTP code.
             cy.log("Using OTP from email (value hidden)");
-            cy.wrap(otp).as("otpFromMailbox");
+            cy.wrap(code).as("otpFromMailbox");
 
             cy.get('input[inputmode="numeric"][maxlength="1"]', { timeout: 30000 })
                 .should("be.visible")
                 .each(($input, index) => {
-                    cy.wrap($input).type(otp[index]);
+                    cy.wrap($input).type(code[index]);
                 });
         },
         (reason) => {

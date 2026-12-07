@@ -338,7 +338,7 @@ module.exports = defineConfig({
     baseUrl:
       process.env.POCKET_STAGING_BASE_URL ||
       process.env.CYPRESS_BASE_URL ||
-      "https://develop.d1vg8wvg97d1gx.amplifyapp.com/",
+      "https://flow-v2.seerbitapi.com/",
   },
 
   retries: {
@@ -351,8 +351,10 @@ module.exports = defineConfig({
   requestTimeout: 30000,
   responseTimeout: 30000,
 
-  // Increase because file download / OTP email polling may take time
-  taskTimeout: 60000,
+  // Increase because file download / OTP email polling may take time.
+  // The email OTP step uses a 2-minute mailbox timeout; the task itself gets a
+  // little longer so it can finish and report its own result/error.
+  taskTimeout: 150000,
 
   e2e: {
     specPattern: "**/*.feature",
