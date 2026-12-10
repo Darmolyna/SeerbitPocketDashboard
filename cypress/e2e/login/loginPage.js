@@ -181,6 +181,14 @@ class LoginPage {
             generateUniqueOtp().then((otp) => {
                 // Requirement: never submit the same OTP more than once.
                 submittedOtps.add(otp);
+                // Record which 30s window this code belongs to. The code itself
+                // is NOT stored; the transaction Authenticator step only needs
+                // to know that it must wait for a different window, because
+                // Seerbit rejects a re-used code ("Code already used").
+                Cypress.expose(
+                    "pocketLastTotpWindow",
+                    Math.floor(Date.now() / (this._TOTP_PERIOD_SECONDS * 1000))
+                );
                 attempts += 1;
 
                 if (attempts > this._MAX_OTP_ATTEMPTS) {

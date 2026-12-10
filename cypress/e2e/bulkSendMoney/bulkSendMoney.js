@@ -6,14 +6,7 @@ import credentials from "../../support/credentials";
 import testData, { resolveTestData } from "../../support/testData";
 
 Given("I am logged into the Primary Pocket Dashboard", () => {
-    cy.viewport(1800, 1000);
-    const url = Cypress.expose("baseUrl");
-    cy.visit(url);
-    LoginPage.enterEmail(credentials.primaryPocket.email);
-    LoginPage.enterPassword(credentials.primaryPocket.password);
-    LoginPage.clickSignIn();
-    LoginPage.completeOtpVerification();
-    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
+    cy.loginToPocket("primary");
 });
 
 When("I navigate to the Send Money page", () => {
@@ -34,8 +27,13 @@ Then("I should see the Bulk and Single tabs", () => {
 });
 
 Then("the Bulk tab should be active", () => {
+    // The inactive tab gets a transparent bottom border; the selected tab uses
+    // a coloured one. Avoid hard-coding the accent colour so a theme change
+    // does not break this check.
     cy.contains("a", "Bulk")
-        .should("be.visible");
+        .should("be.visible")
+        .and("have.attr", "href", "/send-money/bulk")
+        .and("not.have.class", "border-transparent");
 });
 
 Then("the Bank transfer type should be selected", () => {
@@ -104,6 +102,10 @@ Then("I should see the OTP verification page", () => {
     BulkSendMoneyPage.validateOtpPage();
 });
 
+Then("I should see the authenticator verification page", () => {
+    BulkSendMoneyPage.validateAuthenticatorPage();
+});
+
 When("I enter the OTP {string}", (otp) => {
     BulkSendMoneyPage.enterOtp(otp);
 });
@@ -123,6 +125,22 @@ When("I click Continue after OTP", () => {
 
 Then("I should see a successful transaction page", () => {
     BulkSendMoneyPage.validateSuccessfulTransaction();
+});
+
+Then("I should see the bulk payment processing page", () => {
+    BulkSendMoneyPage.validateProcessingPage();
+});
+
+Then("I should see the generated batch ID", () => {
+    BulkSendMoneyPage.captureBatchId();
+});
+
+When("I click the track payment status link", () => {
+    BulkSendMoneyPage.clickTrackPaymentStatus();
+});
+
+Then("I should see the batch payment status page", () => {
+    BulkSendMoneyPage.validateBatchStatusPage();
 });
 
 Then("I should see the correct balance was debited", () => {

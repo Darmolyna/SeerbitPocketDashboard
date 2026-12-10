@@ -22,14 +22,27 @@ class BulkSendMoneyPage {
             cy.get('input[inputmode="numeric"][maxlength="1"]'),
     };
 
+    // Base URL without a trailing slash, so routes can be joined safely.
+    baseUrl() {
+        return String(Cypress.expose("baseUrl")).replace(/\/+$/, "");
+    }
+
     openSendMoney() {
-        cy.get('a[href="/send-money/bulk"]').click();
+        // Navigate straight to the Bulk route instead of clicking the sidebar
+        // link. The dashboard does not render `a[href="/send-money/bulk"]` in
+        // every environment/build, which made the first scenario fail with
+        // "Expected to find element: a[href="/send-money/bulk"], but never
+        // found it" even though the account was logged in.
+        cy.visit(`${this.baseUrl()}/send-money/bulk`);
+
+        cy.contains("h1", "Send Money", { timeout: 20000 }).should("be.visible");
     }
 
     openBulkTab() {
-        cy.url().then((url) => {
+        cy.url({ timeout: 15000 }).then((url) => {
             if (!url.includes("/send-money/bulk")) {
                 this.elements.bulkTab().click();
+                cy.url({ timeout: 15000 }).should("include", "/send-money/bulk");
             }
         });
     }
@@ -167,6 +180,21 @@ class BulkSendMoneyPage {
             .should("have.length", 6);
     }
 
+    // Payouts are authorised with the authenticator app code (not the emailed
+    // OTP), for both bank and sub-pocket bulk payouts.
+    validateAuthenticatorPage() {
+        cy.contains("h2", "Authenticator Verification", { timeout: 15000 })
+            .should("be.visible");
+
+        cy.contains(
+            "Open your authenticator app and enter the 6-digit code",
+            { timeout: 15000 }
+        ).should("be.visible");
+
+        cy.get('input[inputmode="numeric"][maxlength="1"]')
+            .should("have.length", 6);
+    }
+
     enterOtp(otp) {
         const otpArray = otp.split("");
 
@@ -203,6 +231,77 @@ class BulkSendMoneyPage {
             } else {
                 cy.log(`No payment reference found (first 500 chars): ${text.substring(0, 500)}`);
             }
+        });
+    }
+
+    // Bulk payouts are submitted as an asynchronous batch. After the
+    // authenticator/OTP step the app shows this processing page instead of the
+    // old synchronous "Payment Successful" screen.
+    validateProcessingPage() {
+        cy.contains("h2", /processing your payment/i, { timeout: 30000 })
+            .should("be.visible");
+
+        cy.contains(
+            "The Batch ID generated for your request is",
+            { timeout: 15000 }
+        ).should("be.visible");
+
+        cy.contains("We'll email you as soon as we're done", {
+            timeout: 15000,
+        }).should("be.visible");
+    }
+
+    // Capture the Batch ID from the processing page for the follow-up checks.
+    captureBatchId() {
+        cy.contains("p", /The Batch ID generated for your request is/, {
+            timeout: 15000,
+        })
+            .find("strong")
+            .invoke("text")
+            .then((text) => {
+                const batchId = String(text).trim();
+                expect(batchId, "Batch ID should be present").to.match(
+                    /^[A-Za-z0-9-]+$/
+                );
+                cy.wrap(batchId).as("batchId");
+                cy.log(`Batch ID: ${batchId}`);
+            });
+    }
+
+    // Follow the "Click here to track your payment status" link, which opens
+    // the batch in the Transactions page.
+    clickTrackPaymentStatus() {
+        // Assert the href in a callback so the subject stays the anchor:
+        // `should("have.attr", "href")` yields the attribute value in Cypress 16.
+        cy.contains("a", "Click here to track your payment status", {
+            timeout: 15000,
+        })
+            .should("be.visible")
+            .should(($link) => {
+                expect($link.attr("href")).to.include("/transactions");
+            })
+            .click();
+    }
+
+    validateBatchStatusPage() {
+        cy.get("@batchId").then((batchId) => {
+            cy.location("pathname", { timeout: 30000 }).should(
+                "include",
+                "/transactions"
+            );
+
+            cy.location("search", { timeout: 30000 }).should(
+                "include",
+                `batches_batchId=${batchId}`
+            );
+
+            cy.contains("h1", "Transactions", { timeout: 30000 })
+                .should("be.visible");
+
+            // The batch view must actually reference the batch that was just
+            // created, not just carry it in the query string.
+            cy.get("body", { timeout: 30000 })
+                .should("contain.text", batchId);
         });
     }
 

@@ -6,8 +6,10 @@ class AccountsPrimaryPocketPage {
     // Elements
     // ============================
     elements = {
+        // Matches the readiness timeout used in validateBusinessHeader(): the
+        // badge renders after the dashboard's data requests finish.
         primaryPocketLabel: () =>
-            cy.contains("p", "PRIMARY POCKET"),
+            cy.contains("p", "PRIMARY POCKET", { timeout: 60000 }),
 
         accountsMenu: () =>
             cy.contains("nav a", "Accounts"),
@@ -36,9 +38,31 @@ class AccountsPrimaryPocketPage {
     }
 
     openPocketSwitcher() {
-        this.elements.pocketSwitcherTrigger()
-            .scrollIntoView()
-            .click({ force: true });
+
+        // Combined scenarios switch several pockets in a row, so only click
+        // the trigger when the list is not already open. This keeps the step
+        // safe whether selecting an item closes the dropdown or leaves it open.
+        cy.document().then((doc) => {
+
+            const items = Cypress.$(
+                ".hidden.md\\:block .max-h-72.overflow-y-auto button",
+                doc
+            );
+
+            const alreadyOpen =
+                items.length > 0 && items.first().is(":visible");
+
+            if (!alreadyOpen) {
+                this.elements.pocketSwitcherTrigger()
+                    .scrollIntoView()
+                    .click({ force: true });
+            }
+
+        });
+
+        this.elements.pocketSwitcherItems()
+            .should("have.length.greaterThan", 0);
+
     }
 
     selectPocketById(pocketId) {

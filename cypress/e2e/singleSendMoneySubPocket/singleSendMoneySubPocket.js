@@ -8,16 +8,7 @@ import testData, { resolveTestData } from "../../support/testData";
 
 /* NAVIGATION */
 Given("I am logged into the Sub Pocket Dashboard", () => {
-    cy.viewport(1800, 1000);
-    const url = Cypress.expose('baseUrl');
-
-    cy.visit(url);
-
-    LoginPage.enterEmail(credentials.subPocket.email);
-    LoginPage.enterPassword(credentials.subPocket.password);
-    LoginPage.clickSignIn();
-    LoginPage.completeOtpVerification();
-    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
+    cy.loginToPocket("sub");
 });
 
 Given("I navigate to the Send Money page", () => {
@@ -144,6 +135,10 @@ When("I click the Continue button on confirmation page", () => {
 
 Then("I should see the OTP verification page", () => {
     SubPocketSendMoneyPage.validateOtpPage();
+});
+
+Then("I should see the authenticator verification page", () => {
+    SubPocketSendMoneyPage.validateAuthenticatorPage();
 });
 
 When("I enter the OTP {string}", (otp) => {

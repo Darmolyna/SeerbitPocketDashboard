@@ -8,7 +8,10 @@ class PrimaryPocketDashboardPage {
         //Blanace card
         dashboardTitle: () => cy.contains("Dashboard"),
 
-        primaryPocketTag: () => cy.contains("p", "PRIMARY POCKET"),
+        // The pocket badge is one of the last dashboard elements to render on
+        // a cold load, so allow extra time before the first assertion fails.
+        primaryPocketTag: () =>
+            cy.contains("p", "PRIMARY POCKET", { timeout: 60000 }),
 
         yourBalances: () => cy.contains("Your Balances"),
 
@@ -221,6 +224,15 @@ class PrimaryPocketDashboardPage {
 
         this.elements.balanceCards()
             .should("have.length.greaterThan", 0)
+            // On a cold load the card containers appear before their contents,
+            // so wait for the first card to be populated before querying `p`
+            // inside every card (otherwise the first scenario can time out).
+            .and(($cards) => {
+                expect(
+                    $cards.eq(0).find("p").length,
+                    "first balance card content"
+                ).to.be.greaterThan(0);
+            })
             .each(($card, index) => {
 
                 cy.log(`Validating Pocket Card ${index + 1}`);

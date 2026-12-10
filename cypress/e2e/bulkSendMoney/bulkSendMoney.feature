@@ -70,20 +70,14 @@ Feature: Bulk Send Money
         Then the transaction details page should be displayed
         And the transaction summary should be displayed
         When I click Continue on bulk confirmation page
-        Then I should see the OTP verification page
-        When I fetch the OTP from my email
+        Then I should see the authenticator verification page
+        When I enter the authenticator code
         Then all OTP fields should be filled
         When I click Continue after OTP
-        Then I should see a successful transaction page
-        When I click the View Transaction History button
-        Then I should see the Transactions disbursement page
-        And the disbursement table should contain the transaction
-        When I click the transaction payment reference link
-        Then I should see the transaction details page
-        And the transaction details should show correct information
-        And I capture the transaction details from the page
-        And the Print Receipt button should be visible
-        And the Download Receipt button should be visible
+        Then I should see the bulk payment processing page
+        And I should see the generated batch ID
+        When I click the track payment status link
+        Then I should see the batch payment status page
 
     # ============================
     # SUB POCKET — FULL FLOW
@@ -105,16 +99,10 @@ Feature: Bulk Send Money
         When I fetch the OTP from my email
         Then all OTP fields should be filled
         When I click Continue after OTP
-        Then I should see a successful transaction page
-        When I click the View Transaction History button
-        Then I should see the Transactions disbursement page
-        And the disbursement table should contain the transaction
-        When I click the transaction payment reference link
-        Then I should see the transaction details page
-        And the transaction details should show correct information
-        And I capture the transaction details from the page
-        And the Print Receipt button should be visible
-        And the Download Receipt button should be visible
+        Then I should see the bulk payment processing page
+        And I should see the generated batch ID
+        When I click the track payment status link
+        Then I should see the batch payment status page
 
     # ============================
     # INVALID OTP
@@ -131,7 +119,7 @@ Feature: Bulk Send Money
         Then the transaction details page should be displayed
         And the transaction summary should be displayed
         When I click Continue on bulk confirmation page
-        Then I should see the OTP verification page
+        Then I should see the authenticator verification page
         When I enter the OTP "000000"
         Then all OTP fields should be filled
         When I click Continue after OTP

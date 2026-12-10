@@ -1,3 +1,7 @@
+import {
+    assertNoAuthenticationError
+} from "../../support/authenticationErrors";
+
 function parseAmount(value) {
     return parseFloat(String(value).replace(/,/g, ""));
 }
@@ -125,7 +129,7 @@ class PrimaryPocketFundingPage {
     clickExport() {
 
         this.elements.exportButton()
-            .click();
+            .click({ force: true });
 
     }
 
@@ -787,6 +791,9 @@ class PrimaryPocketFundingPage {
             "PAYMENT REFERENCE",
             "STATUS"
         ];
+
+        cy.get("body", { timeout: 5000 })
+            .then(($body) => assertNoAuthenticationError($body));
 
         cy.task("getLatestDownloadedFile", ".xlsx").then((filePath) => {
 

@@ -1,4 +1,8 @@
 
+import {
+    assertNoAuthenticationError
+} from "../../support/authenticationErrors";
+
 class ExportTransactionsPriPocPage {
 
     elements = {
@@ -82,6 +86,21 @@ class ExportTransactionsPriPocPage {
 
 
     clickExportTransactionsButton() {
+
+        // A combined scenario exports several date ranges in a row. If the
+        // previous export left the modal open, close it first so the trigger
+        // below reopens a fresh modal instead of clicking behind the overlay.
+        cy.get("body").then(($body) => {
+
+            const modalOpen = $body.find("h2").filter((_index, element) =>
+                Cypress.$(element).text().trim().toLowerCase() === "export transactions"
+            ).length > 0;
+
+            if (modalOpen) {
+                this.elements.cancelButton().click({ force: true });
+            }
+
+        });
 
         this.elements.exportTransactionsButton()
             .should("be.visible")
@@ -229,6 +248,11 @@ class ExportTransactionsPriPocPage {
         cy.get("body", { timeout: 30000 })
             .then(($body) => {
 
+                // If the app is already showing an authentication error, the
+                // export click cannot succeed. Fail now instead of letting the
+                // next step pick up a stale file from a previous run.
+                assertNoAuthenticationError($body);
+
                 /*
                  * IMPORTANT:
                  * Check for the error message BEFORE clicking Export.
@@ -307,6 +331,8 @@ class ExportTransactionsPriPocPage {
         cy.get("body", { timeout: 30000 })
             .then(($body) => {
 
+                assertNoAuthenticationError($body);
+
                 if ($body.text().includes(noTransactionsMessage)) {
 
                     this.validateNoTransactionsMessage();
@@ -369,6 +395,8 @@ class ExportTransactionsPriPocPage {
          */
         cy.get("body").then(($body) => {
 
+            assertNoAuthenticationError($body);
+
             const errorMessage = $body
                 .find("p")
                 .filter((_, element) =>
@@ -417,6 +445,11 @@ class ExportTransactionsPriPocPage {
             const pollOutcome = (attemptsLeft) => {
 
                 cy.get("body", { timeout: 3000 }).then(($body) => {
+
+                    // A toaster/banner error may replace the "no transactions"
+                    // message. Check on every poll so it can never be mistaken
+                    // for a successful export.
+                    assertNoAuthenticationError($body);
 
                     const errorMessage = $body
                         .find("p")
@@ -470,6 +503,11 @@ class ExportTransactionsPriPocPage {
     // validate the app's empty state.
     validateFileOrEmptyState() {
 
+        // Never trust an existing download when the app is reporting an auth
+        // error; that file may be left over from an earlier run.
+        cy.get("body", { timeout: 5000 })
+            .then(($body) => assertNoAuthenticationError($body));
+
         cy.task("getLatestDownloadedFile", null)
             .then((fileName) => {
 
@@ -501,6 +539,8 @@ class ExportTransactionsPriPocPage {
     validateNoFileScenario() {
 
         cy.get("body", { timeout: 5000 }).then(($body) => {
+
+            assertNoAuthenticationError($body);
 
             const tableHasData =
                 $body.find("table tbody tr").length > 0;
@@ -549,6 +589,7 @@ class ExportTransactionsPriPocPage {
     validateEmptyState() {
 
         cy.get("body", { timeout: 30000 })
+            .then(($body) => assertNoAuthenticationError($body))
             .should(($body) => {
 
                 const bodyText = $body.text();
@@ -600,6 +641,9 @@ class ExportTransactionsPriPocPage {
         this.elements.exportButton()
             .should("not.be.disabled")
             .click();
+
+        cy.get("body", { timeout: 5000 })
+            .then(($body) => assertNoAuthenticationError($body));
 
         cy.task("getLatestDownloadedFile", ".xlsx").then((filePath) => {
 

@@ -341,9 +341,14 @@ module.exports = defineConfig({
       "https://flow-v2.seerbitapi.com/",
   },
 
+  // Do not retry automatically. A retry replays the whole scenario, which for
+  // these send-money/disbursement flows can duplicate a transaction. It also
+  // makes the runner appear stuck: the retry guard in cypress/support/e2e.js
+  // throws from the root `beforeEach`, and Cypress then skips every remaining
+  // scenario. Failing fast lets the run move straight on to the next scenario.
   retries: {
-    runMode: 1,
-    openMode: 1
+    runMode: 0,
+    openMode: 0,
   },
 
   defaultCommandTimeout: 10000,

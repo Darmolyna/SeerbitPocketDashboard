@@ -1,3 +1,7 @@
+import {
+    assertNoAuthenticationError
+} from "../../support/authenticationErrors";
+
 class SubPocketDisbursementPage {
 
     /*
@@ -688,6 +692,8 @@ class SubPocketDisbursementPage {
     validateExportStarted() {
 
         cy.get("body").then(($body) => {
+
+            assertNoAuthenticationError($body);
 
             const exportModalOpen =
                 $body.text().includes("Export transactions");

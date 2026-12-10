@@ -306,6 +306,22 @@ class SubPocketSendMoneyPage {
             .should("be.visible");
     }
 
+    // Payouts are authorised with the authenticator app code (not the emailed
+    // OTP), so this page replaces the old OTP page for both pocket-to-pocket
+    // and bank payouts.
+    validateAuthenticatorPage() {
+        cy.contains("h2", "Authenticator Verification", { timeout: 30000 })
+            .should("be.visible");
+
+        cy.contains(
+            "Open your authenticator app and enter the 6-digit code",
+            { timeout: 30000 }
+        ).should("be.visible");
+
+        cy.get('input[inputmode="numeric"][maxlength="1"]', { timeout: 30000 })
+            .should("have.length", 6);
+    }
+
     validateOtpFieldsFilled() {
         cy.get('input[inputmode="numeric"][maxlength="1"]')
             .each(($input) => {

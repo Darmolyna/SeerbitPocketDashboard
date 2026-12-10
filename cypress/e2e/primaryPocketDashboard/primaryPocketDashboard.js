@@ -7,18 +7,8 @@ import testData from "../../support/testData";
 
 /* NAVIGATION */
 Given("I am logged into the Primary Pocket Dashboard", () => {
-    cy.viewport(1800, 1000);
-    const url = Cypress.expose('baseUrl');
-
-    cy.visit(url);
-
-    LoginPage.enterEmail(credentials.primaryPocket.email);
-    LoginPage.enterPassword(credentials.primaryPocket.password);
-    LoginPage.clickSignIn();
-    LoginPage.completeOtpVerification();
-    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
-}
-);
+    cy.loginToPocket("primary");
+});
 
 Then("I should see the Dashboard title", () => {
     PrimaryPocketDashboardPage.elements.primaryPocketTag().should("be.visible");

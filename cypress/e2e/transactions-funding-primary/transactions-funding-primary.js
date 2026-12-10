@@ -7,18 +7,8 @@ import testData, { resolveTestData } from "../../support/testData";
 
 
 Given("I am logged into the Primary Pocket Dashboard", () => {
-    cy.viewport(1800, 1000);
-    const url = Cypress.expose('baseUrl');
-
-    cy.visit(url);
-
-    LoginPage.enterEmail(credentials.primaryPocket.email);
-    LoginPage.enterPassword(credentials.primaryPocket.password);
-    LoginPage.clickSignIn();
-    LoginPage.completeOtpVerification();
-    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
-}
-);
+    cy.loginToPocket("primary");
+});
 Then("I navigate to the Funding Transactions page", () => {
     PrimaryPocketFundingPage.clickTransactionMenu()
 });
@@ -49,6 +39,18 @@ Then(
 
     }
 );
+
+
+// Combined search step: runs every Pocket ID lookup in one scenario so the
+// Background login/page load only happens once.
+When("I search for each of the following Pocket IDs:", (table) => {
+    table.hashes().forEach(({ pocketId, result }) => {
+        const resolvedId = resolveTestData(pocketId);
+
+        PrimaryPocketFundingPage.searchPocketId(resolvedId);
+        PrimaryPocketFundingPage.validateSearchResults(result, resolvedId);
+    });
+});
 
 
 When("I search using an existing payment reference", () => {

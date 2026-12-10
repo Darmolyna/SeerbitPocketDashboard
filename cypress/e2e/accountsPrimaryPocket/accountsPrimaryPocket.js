@@ -6,14 +6,7 @@ import credentials from "../../support/credentials";
 import testData, { resolveTestData } from "../../support/testData";
 
 Given("I am logged into the Primary Pocket Dashboard", () => {
-    cy.viewport(1800, 1000);
-    const url = Cypress.expose('baseUrl');
-    cy.visit(url);
-    LoginPage.enterEmail(credentials.primaryPocket.email);
-    LoginPage.enterPassword(credentials.primaryPocket.password);
-    LoginPage.clickSignIn();
-    LoginPage.completeOtpVerification();
-    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
+    cy.loginToPocket("primary");
 });
 
 Given("I navigate to the Accounts page", () => {
@@ -185,3 +178,60 @@ When("I apply the filter", () => {
 Then("I should see the filtered results", () => {
     cy.log("Filter applied - verifying filtered sub pocket rows");
 });
+
+// ---------------------------------------------------------------------------
+// Combined scenarios
+//
+// These steps let a single scenario cover many data rows so the suite performs
+// one login/page load instead of one per row. They preserve exactly the same
+// page object checks that the individual scenarios used.
+// ---------------------------------------------------------------------------
+
+Then(
+    "switching through the following primary pockets should update the dashboard:",
+    (table) => {
+        table.hashes().forEach(({ pocketId, currency, fundingAccount, fundingBank }) => {
+            const resolvedPocketId = resolveTestData(pocketId);
+
+            AccountsPrimaryPocketPage.openPocketSwitcher();
+            AccountsPrimaryPocketPage.selectPocketById(resolvedPocketId);
+
+            AccountsPrimaryPocketPage.validateSelectedPocket(resolvedPocketId);
+            AccountsPrimaryPocketPage.validateDashboardReflectsPocket(currency);
+            AccountsPrimaryPocketPage.validateFundingAccounts(
+                resolveTestData(fundingAccount),
+                resolveTestData(fundingBank)
+            );
+            AccountsPrimaryPocketPage.validateSubpocketTableDataOrEmpty();
+        });
+    }
+);
+
+When("I search for each of the following Subpocket IDs:", (table) => {
+    table.hashes().forEach(({ subpocketId, hasResult }) => {
+        const resolvedId = resolveTestData(subpocketId);
+
+        AccountsPrimaryPocketPage.searchSubPocketId(resolvedId);
+        AccountsPrimaryPocketPage.validateSearchResult(resolvedId, hasResult);
+    });
+});
+
+Then(
+    "creating a sub pocket should succeed for each of these primary pockets:",
+    (table) => {
+        table.hashes().forEach(({ pocketId }) => {
+            const resolvedPocketId = resolveTestData(pocketId);
+
+            AccountsPrimaryPocketPage.openPocketSwitcher();
+            AccountsPrimaryPocketPage.selectPocketById(resolvedPocketId);
+            AccountsPrimaryPocketPage.validateSelectedPocket(resolvedPocketId);
+            AccountsPrimaryPocketPage.validateBusinessHeader();
+
+            AccountsPrimaryPocketPage.clickCreateSubPocket();
+            AccountsPrimaryPocketPage.validateCreateFormVisible();
+            AccountsPrimaryPocketPage.fillCreateSubPocketFormWithRandomData();
+            AccountsPrimaryPocketPage.validateCreateSubPocketSubmitted();
+            AccountsPrimaryPocketPage.filterAndValidateCreatedSubPocketByEmail();
+        });
+    }
+);

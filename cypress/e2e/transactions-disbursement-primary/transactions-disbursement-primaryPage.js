@@ -1,3 +1,7 @@
+import {
+    assertNoAuthenticationError
+} from "../../support/authenticationErrors";
+
 class PrimaryPocketDisbursementPage {
 
     /*
@@ -811,6 +815,9 @@ class PrimaryPocketDisbursementPage {
             "PAYMENT REFERENCE",
             "STATUS"
         ];
+
+        cy.get("body", { timeout: 5000 })
+            .then(($body) => assertNoAuthenticationError($body));
 
         cy.task("getLatestDownloadedFile", ".xlsx").then((filePath) => {
 

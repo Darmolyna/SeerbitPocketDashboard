@@ -385,6 +385,11 @@ class SingleSendMoneyPage {
                     cy.wrap(total).as("totalAmount");
                     cy.log(`Total amount: ${total}`);
                 }
+                cy.writeFile(
+                    "cypress/reports/confirmation-debug.json",
+                    { totalAmountRowText: text.trim() },
+                    { log: false }
+                );
             });
     }
 
@@ -547,6 +552,18 @@ class SingleSendMoneyPage {
 
                     cy.log(
                         `Expected balance in disbursement table: one of ${expectedBalances.join(", ")}`
+                    );
+
+                    cy.writeFile(
+                        "cypress/reports/balance-debug.json",
+                        {
+                            balanceBefore,
+                            transactionCharge,
+                            totalAmount,
+                            transactionAmount,
+                            expectedBalances,
+                        },
+                        { log: false }
                     );
 
                     cy.get("table.min-w-full tbody tr")
@@ -999,6 +1016,18 @@ class SingleSendMoneyPage {
 
                                     const tableBalance = parseFloat(match[1].replace(/,/g, ""));
                                     cy.log(`Balance after charge in disbursement table: ${tableBalance}`);
+
+                                    cy.writeFile(
+                                        "cypress/reports/balance-debug.json",
+                                        {
+                                            balanceBefore,
+                                            transactionCharge,
+                                            totalAmount,
+                                            tableBalance,
+                                            expectedBalances,
+                                        },
+                                        { log: false }
+                                    );
 
                                     const matchesExpected = expectedBalances.some(
                                         (expected) => Math.abs(tableBalance - expected) <= 0.01

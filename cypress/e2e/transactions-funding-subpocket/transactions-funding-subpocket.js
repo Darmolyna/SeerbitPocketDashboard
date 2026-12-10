@@ -7,18 +7,8 @@ import testData, { resolveTestData } from "../../support/testData";
 
 
 Given("I am logged into the Sub Pocket Dashboard", () => {
-    cy.viewport(1800, 1000);
-    const url = Cypress.expose('baseUrl');
-
-    cy.visit(url);
-
-    LoginPage.enterEmail(credentials.subPocket.email);
-    LoginPage.enterPassword(credentials.subPocket.password);
-    LoginPage.clickSignIn();
-    LoginPage.completeOtpVerification();
-    cy.contains(testData.businessName, { timeout: 60000 }).should("be.visible");
-}
-);
+    cy.loginToPocket("sub");
+});
 
 Then("I navigate to the Funding Transactions page", () => {
     SubPocketFundingPage.clickTransactionMenu();

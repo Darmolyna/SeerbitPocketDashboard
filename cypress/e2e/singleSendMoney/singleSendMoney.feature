@@ -10,17 +10,16 @@ Feature: Single Send Money Primary Pocket
     # PAGE LOAD & LAYOUT
     # ============================
 
+# Page layout and the default sub-pocket form are verified together instead of
+# reloading the Send Money page for each check.
     @singleSendMoney1
-    Scenario: Verify Send Money page loads with correct elements on Single tab
+    Scenario: Verify Send Money page loads with correct elements and the default sub pocket form
         Then I should see the Send Money page title
         And I should see the Bulk and Single tabs
         And the Single tab should be active
         And I should see the "Send money from" section
         And I should see the source pocket dropdown
         And I should see the Transfer type section
-
-    @singleSendMoney2
-    Scenario: Verify Sub pocket column is default on Single tab
         When I click the Sub pocket button
         Then the Sub pocket transfer type should be selected
         And I should see the Pocket ID input field
@@ -31,8 +30,9 @@ Feature: Single Send Money Primary Pocket
     # TRANSFER TYPE TOGGLE
     # ============================
 
+# Both directions of the toggle are exercised in one scenario.
     @singleSendMoney3
-    Scenario: Toggle from Sub pocket to Bank transfer on Single tab
+    Scenario: Toggle between Sub pocket and Bank transfer on the Single tab
         When I click the Sub pocket button
         And I click the Bank transfer button
         Then the Bank transfer type should be selected
@@ -41,9 +41,6 @@ Feature: Single Send Money Primary Pocket
         And I should see the Account name field
         And I should see the Amount input field
         And I should see the Narration input field
-
-    @singleSendMoney4
-    Scenario: Toggle from Bank transfer back to Sub pocket on Single tab
         When I click the Bank transfer button
         And I click the Sub pocket button
         Then the Sub pocket transfer type should be selected
@@ -53,15 +50,12 @@ Feature: Single Send Money Primary Pocket
     # FORM VALIDATION — SUB POCKET
     # ============================
 
+# The empty-form and missing-pocket-ID checks share the same sub-pocket form.
     @singleSendMoney5
-    Scenario: Continue button is disabled when Sub pocket form is empty
+    Scenario: Continue button is disabled while the Sub pocket form is incomplete
         When I click the Sub pocket button
         Then the Continue button should be disabled
-
-    @singleSendMoney6
-    Scenario: Continue button is disabled when Pocket ID is empty on Sub pocket form
-        When I click the Sub pocket button
-        And I enter amount "5000"
+        When I enter amount "5000"
         And I enter narration "Test transfer"
         Then the Continue button should be disabled
 
@@ -160,15 +154,12 @@ Feature: Single Send Money Primary Pocket
     # FORM VALIDATION — BANK TRANSFER
     # ============================
 
+# The empty-form and missing-account-number checks share the bank form.
     @singleSendMoney9
-    Scenario: Continue button is disabled when Bank transfer form is empty
+    Scenario: Continue button is disabled while the Bank transfer form is incomplete
         When I click the Bank transfer button
         Then the Continue button should be disabled
-
-    @singleSendMoney10
-    Scenario: Continue button is disabled when Account number is empty on Bank transfer
-        When I click the Bank transfer button
-        And I enter amount "5000"
+        When I enter amount "5000"
         And I enter narration "Bank transfer test"
         Then the Continue button should be disabled
 
@@ -188,23 +179,20 @@ Feature: Single Send Money Primary Pocket
         And I enter narration "Bank transfer test"
         Then the Continue button should be disabled
 
+# Account-name generation and the 10-digit limit are checked on one form.
     @singleSendMoney13
-    Scenario: Account name auto-generates after valid account number and bank selection
+    Scenario: Account name auto-generates and account number is limited to 10 digits
         When I click the Bank transfer button
         And I enter account number "{{bankAccountNumber}}"
         And I select a bank
         Then the account name should be auto-generated
-
-    @singleSendMoney14
-    Scenario: Account number limited to 10 digits
-        When I click the Bank transfer button
-        And I enter account number "{{overlongBankAccountNumber}}"
+        When I enter account number "{{overlongBankAccountNumber}}"
         Then the account number field should contain only 10 digits
 
     @singleSendMoney15
     Scenario: Successful Bank transfer single send money
         When I click the Bank transfer button
-        And I select the primary pocket "{{primaryPocketId}}"
+        And I select the primary pocket "{{validationPocketId}}"
         And I enter account number "{{bankAccountNumber}}"
         And I select a bank
         And I enter amount "{{transferAmount}}"
@@ -214,10 +202,6 @@ Feature: Single Send Money Primary Pocket
         When I click the Continue button on confirmation page
         Then I should see the authenticator verification page
         When I enter the authenticator code
-        Then all OTP fields should be filled
-        When I click the Continue button after OTP
-        Then I should see the OTP verification page
-        When I fetch the OTP from my email
         Then all OTP fields should be filled
         When I click the Continue button after OTP
         Then I should see a successful transaction page
@@ -238,13 +222,11 @@ Feature: Single Send Money Primary Pocket
     # SOURCE POCKET DROPDOWN
     # ============================
 
+# The summary and the open dropdown are checked in one pass.
     @singleSendMoney17
-    Scenario: Verify source pocket dropdown displays currency and balance
+    Scenario: Verify the source pocket summary and available pocket list
         Then the source pocket should display a currency code
         And the source pocket should display a pocket ID
         And the source pocket should display a balance
-
-    @singleSendMoney18
-    Scenario: Source pocket dropdown opens and shows available pockets
         When I click the source pocket dropdown
         Then I should see a list of available pockets
