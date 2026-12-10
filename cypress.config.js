@@ -333,9 +333,12 @@ module.exports = defineConfig({
   screenshotOnRunFailure: true,
 
   expose: {
-    // POCKET_STAGING_BASE_URL comes from the GitHub Actions variable in CI;
-    // locally it can be set in .env, otherwise the develop URL is used.
+    // POCKET_TARGET_URL is the single value shared by CI's wait-on check and
+    // Cypress, so both always hit the same environment. CI currently targets
+    // production only; staging remains available for local runs.
     baseUrl:
+      process.env.POCKET_TARGET_URL ||
+      process.env.POCKET_PRODUCTION_URL ||
       process.env.POCKET_STAGING_BASE_URL ||
       process.env.CYPRESS_BASE_URL ||
       "https://flow-v2.seerbitapi.com/",
@@ -352,9 +355,15 @@ module.exports = defineConfig({
   },
 
   defaultCommandTimeout: 10000,
-  pageLoadTimeout: 60000,
-  requestTimeout: 30000,
-  responseTimeout: 30000,
+  // The Pocket app is a Next.js deployment served through CloudFront. On a
+  // GitHub-hosted runner the first request can take much longer than locally
+  // (cold edge cache / TLS setup / WAF latency). Cypress reports a slow first
+  // byte as `read ETIMEDOUT` while `cy.visit()` is creating the session, so
+  // keep these generous enough that a slow response is not mistaken for an
+  // unreachable host.
+  pageLoadTimeout: 180000,
+  requestTimeout: 60000,
+  responseTimeout: 120000,
 
   // Increase because file download / OTP email polling may take time.
   // The email OTP step uses a 2-minute mailbox timeout; the task itself gets a

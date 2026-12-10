@@ -30,6 +30,13 @@ jobs:
   cypress:
     runs-on: ubuntu-latest
 
+    env:
+      # CI runs against production only while staging is unavailable. There is
+      # deliberately no fallback: POCKET_PRODUCTION_URL must be configured.
+      # This single value feeds both wait-on and Cypress below, so they always
+      # target exactly the same URL.
+      TARGET_BASE_URL: ${{ vars.POCKET_PRODUCTION_URL || secrets.POCKET_PRODUCTION_URL }}
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -68,6 +75,20 @@ jobs:
           echo "Report directories cleaned."
 
       # ---------------------------------------------------------
+      # VALIDATE TARGET ENVIRONMENT
+      # ---------------------------------------------------------
+      # Production only for now - fail fast if it is not configured instead of
+      # silently falling back to another environment.
+      - name: Validate production URL
+        run: |
+          if [ -z "$TARGET_BASE_URL" ]; then
+            echo "::error::POCKET_PRODUCTION_URL is not set. CI runs against production only."
+            exit 1
+          fi
+
+          echo "Target environment: $TARGET_BASE_URL"
+
+      # ---------------------------------------------------------
       # RUN CYPRESS
       # ---------------------------------------------------------
       - name: Run Cypress tests
@@ -76,16 +97,19 @@ jobs:
         uses: cypress-io/github-action@v7
         with:
           record: true
+          # Exactly the same URL Cypress uses (see the env block below).
+          wait-on: ${{ env.TARGET_BASE_URL }}
+          wait-on-timeout: 300
           env: |
             tags=${{ github.event.inputs.tags }}
 
         env:
           # Values come from GitHub Actions variables first, with the matching
-          # repository secret as a fallback. POCKET_STAGING_BASE_URL is the
-          # variable that drives the Cypress base URL (see cypress.config.js).
+          # repository secret as a fallback. TARGET_BASE_URL is defined once at
+          # job level and is the only source of truth for the base URL.
           CYPRESS_RECORD_KEY: ${{ vars.CYPRESS_RECORD_KEY || secrets.CYPRESS_RECORD_KEY }}
-          POCKET_STAGING_BASE_URL: ${{ vars.POCKET_STAGING_BASE_URL || secrets.POCKET_STAGING_BASE_URL || secrets.CYPRESS_BASE_URL }}
-          CYPRESS_BASE_URL: ${{ vars.POCKET_STAGING_BASE_URL || secrets.POCKET_STAGING_BASE_URL || secrets.CYPRESS_BASE_URL }}
+          POCKET_TARGET_URL: ${{ env.TARGET_BASE_URL }}
+          CYPRESS_BASE_URL: ${{ env.TARGET_BASE_URL }}
           MAIL_USERNAME: ${{ vars.MAIL_USERNAME || secrets.MAIL_USERNAME }}
           MAIL_PASSWORD: ${{ vars.MAIL_PASSWORD || secrets.MAIL_PASSWORD }}
           MAIL_CLIENT_ID: ${{ vars.MAIL_CLIENT_ID || secrets.MAIL_CLIENT_ID }}

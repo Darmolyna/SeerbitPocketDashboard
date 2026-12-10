@@ -110,7 +110,14 @@ const getSessionDefinition = (account, entry) => {
             // validating so the fresh session is not immediately rejected.
             clearReauth(account);
 
-            cy.visit(Cypress.expose("baseUrl"));
+            // The visit must live inside the session setup: `cy.session()`
+            // starts `setup` on a blank page. The long timeout covers the
+            // slower first response seen on CI runners; Cypress still retries
+            // transient network failures automatically.
+            cy.visit(Cypress.expose("baseUrl"), {
+                timeout: 180000,
+                retryOnNetworkFailure: true,
+            });
 
             LoginPage.enterEmail(entry.email);
             LoginPage.enterPassword(entry.password);
