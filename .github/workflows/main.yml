@@ -67,10 +67,12 @@ jobs:
 
           rm -rf cypress/reports
           rm -rf cypress/results
+          rm -rf cypress/debug
           rm -rf mochawesome-report
           rm -rf public
 
           mkdir -p cypress/reports
+          mkdir -p cypress/debug
 
           echo "Report directories cleaned."
 
@@ -161,12 +163,15 @@ jobs:
 
           echo "Checking for Mochawesome JSON files..."
 
-          if ls cypress/reports/*.json >/dev/null 2>&1; then
+          if ls cypress/reports/mochawesome*.json >/dev/null 2>&1; then
 
             echo "Mochawesome JSON files found:"
-            ls -lah cypress/reports/*.json
+            ls -lah cypress/reports/mochawesome*.json
 
-            npx mochawesome-merge "cypress/reports/*.json" \
+            # Scope the glob to Mochawesome's own files. cypress/reports is also
+            # used for ad-hoc debug JSON, which is not a Mochawesome report and
+            # makes the merge throw "Cannot read properties of undefined".
+            npx mochawesome-merge "cypress/reports/mochawesome*.json" \
               -o cypress/reports/merged.json
 
             node -e '

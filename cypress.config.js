@@ -332,6 +332,9 @@ module.exports = defineConfig({
   // Capture screenshot automatically when a test fails
   screenshotOnRunFailure: true,
 
+  // Videos are not needed and cost encoding time at the end of every spec.
+  video: false,
+
   expose: {
     // POCKET_TARGET_URL is the single value shared by CI's wait-on check and
     // Cypress, so both always hit the same environment. CI currently targets

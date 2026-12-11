@@ -302,25 +302,72 @@ class BulkSendMoneyPage {
             cy.contains("h1", "Transactions", { timeout: 30000 })
                 .should("be.visible");
 
-            // Derive the expected batch size from the document that was
-            // uploaded (header row + transaction rows), then verify the batch
-            // table row reports the same numbers.
+            // Derive the expected transactions from the uploaded document
+            // (header row + transaction rows), then verify the batch table row
+            // reports the same numbers and the detail page lists the same data.
             cy.get("@uploadedFileName").then((fileName) => {
                 cy.task("parseXlsx", `cypress/fixtures/${fileName}`).then((rows) => {
                     const filledRows = (rows || []).filter((row) =>
                         (row || []).some((cell) => String(cell).trim() !== "")
                     );
-                    const expectedTotal = Math.max(filledRows.length - 1, 0);
+                    const header = (filledRows[0] || []).map((cell) =>
+                        String(cell).trim().toLowerCase()
+                    );
+                    const headerIndex = (...names) =>
+                        header.findIndex((column) =>
+                            names.some((name) => column.includes(name))
+                        );
+
+                    const amountIndex = headerIndex("amount");
+                    const accountIndex = headerIndex(
+                        "accountnumber",
+                        "account number"
+                    );
+                    const pocketIndex = headerIndex("pocketid", "pocket id");
+                    const nameIndex = headerIndex(
+                        "accountname",
+                        "account name",
+                        "beneficiary",
+                        "recipient"
+                    );
+                    const descriptionIndex = headerIndex("description");
+
+                    const expectedTransactions = filledRows
+                        .slice(1)
+                        .map((row, index) => {
+                            const value = (columnIndex) =>
+                                columnIndex >= 0
+                                    ? String(row[columnIndex] ?? "").trim()
+                                    : "";
+
+                            return {
+                                index: index + 1,
+                                amount:
+                                    value(amountIndex) === ""
+                                        ? null
+                                        : Number(
+                                              value(amountIndex).replace(
+                                                  /[^0-9.-]/g,
+                                                  ""
+                                              )
+                                          ),
+                                accountNumber: value(accountIndex),
+                                pocketId: value(pocketIndex),
+                                name: value(nameIndex),
+                                description: value(descriptionIndex),
+                            };
+                        });
 
                     expect(
-                        expectedTotal,
+                        expectedTransactions.length,
                         `transaction rows in ${fileName}`
                     ).to.be.greaterThan(0);
 
                     // Reused after the batch ID is clicked to confirm the
-                    // detail page lists every uploaded transaction.
-                    cy.wrap(expectedTotal).as(
-                        "expectedBatchTransactionCount"
+                    // detail page lists every uploaded transaction with the
+                    // correct account, amount, name, status and date.
+                    cy.wrap(expectedTransactions).as(
+                        "expectedBatchTransactions"
                     );
 
                     const readColumns = ($row) => {
@@ -348,6 +395,8 @@ class BulkSendMoneyPage {
 
                     const toNumber = (text) =>
                         Number(String(text).replace(/[^0-9.-]/g, ""));
+
+                    const expectedTotal = expectedTransactions.length;
 
                     // The row is rendered before its counters are populated,
                     // so retry until "Total" reflects the uploaded document.
@@ -442,8 +491,33 @@ class BulkSendMoneyPage {
 
     // The batch detail page lists every transaction in the batch along with
     // its own status (processing / pending / successful / failed, etc.).
+    // Each row is cross-checked against the row uploaded in the document.
     validateBatchTransactionStatuses() {
         const STATUS = /(?:^|\b)(processing|pending|successful|success|completed|failed|queued|reversed|initiated|paid)(?=\b|$)/i;
+
+        // The page renders dates in the viewer's locale, so allow today or
+        // yesterday in both the browser timezone and Lagos to stay stable
+        // across timezones and midnight runs.
+        const dateFor = (timeZone, offsetDays = 0) => {
+            const parts = new Intl.DateTimeFormat("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                timeZone,
+            }).formatToParts(new Date(Date.now() + offsetDays * 86400000));
+            const part = (type) =>
+                (parts.find((entry) => entry.type === type) || {}).value || "";
+            return `${part("day")} ${part("month")}, ${part("year")}`;
+        };
+        const allowedDates = [
+            dateFor(undefined, 0),
+            dateFor(undefined, -1),
+            dateFor("Africa/Lagos", 0),
+            dateFor("Africa/Lagos", -1),
+        ];
+
+        const normalize = (value) =>
+            String(value || "").replace(/\s+/g, "").toLowerCase();
 
         cy.get("@batchId").then((batchId) => {
             cy.location("pathname", { timeout: 30000 }).should(
@@ -451,8 +525,10 @@ class BulkSendMoneyPage {
                 `/transactions/batches/${batchId}`
             );
 
-            cy.get("@expectedBatchTransactionCount", { timeout: 30000 }).then(
-                (expected) => {
+            cy.get("@expectedBatchTransactions", { timeout: 30000 }).then(
+                (expectedTransactions) => {
+                    const expected = expectedTransactions.length;
+
                     // The table is populated by an async request, so the first
                     // paint can hold fewer rows than the batch contains. Wait
                     // for either every uploaded transaction to render, or one
@@ -495,46 +571,219 @@ class BulkSendMoneyPage {
                         .then(($tables) => {
                             // If the page has more than one table, validate the
                             // one that holds the most transaction rows.
-                            const transactionRows = [...$tables]
-                                .map((table) => [
-                                    ...table.querySelectorAll("tbody tr"),
-                                ])
-                                .sort((a, b) => b.length - a.length)[0] || [];
+                            const table = [...$tables].sort(
+                                (a, b) =>
+                                    b.querySelectorAll("tbody tr").length -
+                                    a.querySelectorAll("tbody tr").length
+                            )[0];
 
-                            const transactions = transactionRows.map((row) => {
-                                const text = row.innerText || "";
-                                const match = text.match(STATUS);
+                            const headers = [
+                                ...table.querySelectorAll("thead th"),
+                            ].map((th) => th.innerText.trim().toLowerCase());
+                            const headerIndex = (...names) =>
+                                headers.findIndex((header) =>
+                                    names.some((name) => header.includes(name))
+                                );
+
+                            const columns = {
+                                date: headerIndex("date created", "date"),
+                                amount: headerIndex("amount"),
+                                reference: headerIndex(
+                                    "payment reference",
+                                    "reference"
+                                ),
+                                account: headerIndex(
+                                    "account number",
+                                    "accountnumber",
+                                    "pocket id",
+                                    "pocketid",
+                                    "pocket"
+                                ),
+                                status: headerIndex("status"),
+                                name: headerIndex(
+                                    "account name",
+                                    "accountname",
+                                    "beneficiary",
+                                    "recipient"
+                                ),
+                            };
+
+                            expect(
+                                columns.date,
+                                "date created column on the batch detail page"
+                            ).to.be.greaterThan(-1);
+                            expect(
+                                columns.amount,
+                                "amount column on the batch detail page"
+                            ).to.be.greaterThan(-1);
+                            expect(
+                                columns.account,
+                                "account number column on the batch detail page"
+                            ).to.be.greaterThan(-1);
+                            expect(
+                                columns.status,
+                                "status column on the batch detail page"
+                            ).to.be.greaterThan(-1);
+
+                            const cellText = (row, columnIndex) => {
+                                if (columnIndex < 0) return "";
+
+                                const cell =
+                                    row.querySelectorAll("td")[columnIndex];
+
+                                return String(cell?.innerText || "")
+                                    .replace(/\s+/g, " ")
+                                    .trim();
+                            };
+
+                            const rows = [
+                                ...table.querySelectorAll("tbody tr"),
+                            ].map((row, rowIndex) => {
+                                const text = (row.innerText || "")
+                                    .replace(/\s+/g, " ")
+                                    .trim();
+                                const statusMatch = text.match(STATUS);
+                                const dateMatch = cellText(
+                                    row,
+                                    columns.date
+                                ).match(
+                                    /(\d{1,2}\s+[A-Za-z]{3},?\s+\d{4})/
+                                );
+                                const amountMatch = cellText(
+                                    row,
+                                    columns.amount
+                                ).match(/([\d,]+(?:\.\d+)?)/);
+
                                 return {
-                                    text: text.replace(/\s+/g, " ").trim(),
-                                    status: match ? match[1] : null,
+                                    index: rowIndex + 1,
+                                    text,
+                                    status: statusMatch ? statusMatch[1] : null,
+                                    accountNumber: cellText(row, columns.account),
+                                    name: cellText(row, columns.name),
+                                    date: dateMatch
+                                        ? dateMatch[1].replace(/\s+/g, " ")
+                                        : "",
+                                    amount: amountMatch
+                                        ? Number(
+                                              amountMatch[1].replace(/,/g, "")
+                                          )
+                                        : null,
+                                    reference: cellText(row, columns.reference),
                                 };
                             });
 
                             cy.log(
                                 `Batch ${batchId} detail rows: ` +
-                                    transactions
+                                    (rows
                                         .map(
-                                            (t, i) =>
-                                                `${i + 1}=${t.status || "NO STATUS"}`
+                                            (row) =>
+                                                `#${row.index} account=${row.accountNumber || "?"} ` +
+                                                `amount=${row.amount} name=${row.name || "-"} ` +
+                                                `status=${row.status || "NO STATUS"} date="${row.date}"`
                                         )
-                                        .join(", ")
+                                        .join(" | ") || "none")
                             );
 
                             expect(
-                                transactions.length,
+                                rows.length,
                                 "transactions listed on the batch detail page"
-                            ).to.be.at.least(expectedOnPage);
+                            ).to.eq(expectedOnPage);
 
-                            transactions.forEach((transaction, index) => {
+                            const references = rows
+                                .map((row) => row.reference)
+                                .filter(Boolean);
+
+                            if (references.length) {
                                 expect(
-                                    transaction.status,
-                                    `transaction ${index + 1} should show a status ("${transaction.text}")`
+                                    new Set(references).size,
+                                    "payment references should be unique per transaction"
+                                ).to.eq(references.length);
+                            }
+
+                            rows.forEach((row) => {
+                                expect(
+                                    row.status,
+                                    `transaction #${row.index} should show a status ("${row.text}")`
                                 ).to.not.be.null;
 
                                 expect(
-                                    transaction.status,
-                                    `transaction ${index + 1} status`
+                                    row.status,
+                                    `transaction #${row.index} status`
                                 ).to.match(STATUS);
+
+                                expect(
+                                    row.date,
+                                    `transaction #${row.index} should show a date created ("${row.text}")`
+                                ).to.match(/^\d{1,2} [A-Za-z]{3}, \d{4}$/);
+
+                                expect(
+                                    allowedDates,
+                                    `transaction #${row.index} date created should be today ("${row.date}")`
+                                ).to.include(row.date);
+
+                                expect(
+                                    row.amount,
+                                    `transaction #${row.index} should show an amount ("${row.text}")`
+                                ).to.be.a("number");
+                            });
+
+                            // Each uploaded transaction must appear exactly
+                            // once, to the same account/pocket and for the same
+                            // amount. Names are compared when the view shows
+                            // them; the bank batch table currently does not.
+                            const used = new Set();
+
+                            expectedTransactions.forEach((expectedTransaction) => {
+                                const expectedId = normalize(
+                                    expectedTransaction.accountNumber ||
+                                        expectedTransaction.pocketId
+                                );
+
+                                const matchIndex = rows.findIndex(
+                                    (row, rowIndex) =>
+                                        !used.has(rowIndex) &&
+                                        expectedId !== "" &&
+                                        normalize(row.accountNumber) ===
+                                            expectedId
+                                );
+
+                                expect(
+                                    matchIndex,
+                                    `uploaded transaction #${expectedTransaction.index} ` +
+                                        `(${expectedId}, ${expectedTransaction.amount}) should be listed`
+                                ).to.be.greaterThan(-1);
+
+                                used.add(matchIndex);
+                                const row = rows[matchIndex];
+
+                                if (expectedTransaction.amount !== null) {
+                                    expect(
+                                        row.amount,
+                                        `transaction #${row.index} amount should match the uploaded document`
+                                    ).to.eq(expectedTransaction.amount);
+                                }
+
+                                if (expectedTransaction.name) {
+                                    if (row.name) {
+                                        expect(
+                                            normalize(row.name),
+                                            `transaction #${row.index} name should match the uploaded document`
+                                        ).to.include(
+                                            normalize(expectedTransaction.name)
+                                        );
+                                    } else {
+                                        cy.log(
+                                            `Transaction #${row.index}: the batch table has no name column, ` +
+                                                `so "${expectedTransaction.name}" cannot be verified on this view`
+                                        );
+                                    }
+                                }
+
+                                cy.log(
+                                    `Transaction #${row.index}: ${
+                                        row.name || expectedTransaction.name || "-"
+                                    } (${row.accountNumber}) ${row.status} on ${row.date}`
+                                );
                             });
                         });
                 }

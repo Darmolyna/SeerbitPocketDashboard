@@ -3,6 +3,7 @@ cypress/reports/
 cypress/screenshots/
 cypress/videos/
 cypress/downloads/
+cypress/debug/
 
 # Local logs
 yarn-error.log

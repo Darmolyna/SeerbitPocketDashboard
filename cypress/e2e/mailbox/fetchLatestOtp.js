@@ -24,7 +24,12 @@
 //
 // The registered app must have the delegated "Mail.Read" API permission granted
 // (admin or self-service consent) so the user can read their own mailbox.
-const SLEEP_MS = 5000;
+// Poll the mailbox every 2s. Emails usually arrive within a few seconds, so a
+// 5s interval just added dead time to every emailed-OTP scenario. Keep this a
+// plain constant: cypress.config.js `define` only replaces the TEST_* env
+// names, and this module is also evaluated inside the browser bundle where
+// `process` does not exist.
+const SLEEP_MS = 2000;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

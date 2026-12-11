@@ -386,7 +386,7 @@ class SingleSendMoneyPage {
                     cy.log(`Total amount: ${total}`);
                 }
                 cy.writeFile(
-                    "cypress/reports/confirmation-debug.json",
+                    "cypress/debug/confirmation-debug.json",
                     { totalAmountRowText: text.trim() },
                     { log: false }
                 );
@@ -555,7 +555,7 @@ class SingleSendMoneyPage {
                     );
 
                     cy.writeFile(
-                        "cypress/reports/balance-debug.json",
+                        "cypress/debug/balance-debug.json",
                         {
                             balanceBefore,
                             transactionCharge,
@@ -1018,7 +1018,7 @@ class SingleSendMoneyPage {
                                     cy.log(`Balance after charge in disbursement table: ${tableBalance}`);
 
                                     cy.writeFile(
-                                        "cypress/reports/balance-debug.json",
+                                        "cypress/debug/balance-debug.json",
                                         {
                                             balanceBefore,
                                             transactionCharge,
