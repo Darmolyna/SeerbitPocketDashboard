@@ -143,6 +143,14 @@ Then("I should see the batch payment status page", () => {
     BulkSendMoneyPage.validateBatchStatusPage();
 });
 
+When("I click the batch ID", () => {
+    BulkSendMoneyPage.clickBatchId();
+});
+
+Then("I should see the status of each transaction in the batch", () => {
+    BulkSendMoneyPage.validateBatchTransactionStatuses();
+});
+
 Then("I should see the correct balance was debited", () => {
     BulkSendMoneyPage.validateBalanceDebited();
 });

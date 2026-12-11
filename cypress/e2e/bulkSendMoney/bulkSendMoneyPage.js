@@ -79,6 +79,10 @@ class BulkSendMoneyPage {
     }
 
     uploadFile(fileName) {
+        // Remember which document was uploaded so the batch table can be
+        // checked against its transaction count.
+        cy.wrap(fileName).as("uploadedFileName");
+
         this.elements.uploadInput()
             .selectFile(
                 `cypress/fixtures/${fileName}`,
@@ -298,10 +302,243 @@ class BulkSendMoneyPage {
             cy.contains("h1", "Transactions", { timeout: 30000 })
                 .should("be.visible");
 
-            // The batch view must actually reference the batch that was just
-            // created, not just carry it in the query string.
-            cy.get("body", { timeout: 30000 })
-                .should("contain.text", batchId);
+            // Derive the expected batch size from the document that was
+            // uploaded (header row + transaction rows), then verify the batch
+            // table row reports the same numbers.
+            cy.get("@uploadedFileName").then((fileName) => {
+                cy.task("parseXlsx", `cypress/fixtures/${fileName}`).then((rows) => {
+                    const filledRows = (rows || []).filter((row) =>
+                        (row || []).some((cell) => String(cell).trim() !== "")
+                    );
+                    const expectedTotal = Math.max(filledRows.length - 1, 0);
+
+                    expect(
+                        expectedTotal,
+                        `transaction rows in ${fileName}`
+                    ).to.be.greaterThan(0);
+
+                    // Reused after the batch ID is clicked to confirm the
+                    // detail page lists every uploaded transaction.
+                    cy.wrap(expectedTotal).as(
+                        "expectedBatchTransactionCount"
+                    );
+
+                    const readColumns = ($row) => {
+                        const $table = $row.closest("table");
+                        const headers = [...$table.find("thead th")].map((th) =>
+                            th.innerText.trim().toLowerCase()
+                        );
+                        const cells = [...$row.find("td")].map((td) =>
+                            td.innerText.trim()
+                        );
+
+                        const column = (name) => {
+                            const index = headers.findIndex((header) =>
+                                header.includes(name)
+                            );
+                            expect(
+                                index,
+                                `"${name}" column in the batch table`
+                            ).to.be.greaterThan(-1);
+                            return index;
+                        };
+
+                        return { headers, cells, column };
+                    };
+
+                    const toNumber = (text) =>
+                        Number(String(text).replace(/[^0-9.-]/g, ""));
+
+                    // The row is rendered before its counters are populated,
+                    // so retry until "Total" reflects the uploaded document.
+                    cy.contains("table tbody tr", batchId, { timeout: 30000 })
+                        .should("be.visible")
+                        .should(($row) => {
+                            const { cells, column } = readColumns($row);
+                            expect(
+                                toNumber(cells[column("total")]),
+                                "batch total should match the uploaded document"
+                            ).to.eq(expectedTotal);
+                        })
+                        .then(($row) => {
+                            const { cells, column } = readColumns($row);
+
+                            // The row must link to this batch, not just contain
+                            // the id somewhere.
+                            const $link = $row.find("a").first();
+                            expect(
+                                $link.attr("href") || "",
+                                "batch row link"
+                            ).to.include(`/transactions/batches/${batchId}`);
+
+                            const total = toNumber(cells[column("total")]);
+                            const pending = toNumber(cells[column("pending")]);
+                            const processed = toNumber(cells[column("processed")]);
+                            const failed = toNumber(cells[column("failed")]);
+                            const status = cells[column("status")] || "";
+
+                            cy.log(
+                                `Batch ${batchId}: total=${total}, pending=${pending}, ` +
+                                    `processed=${processed}, failed=${failed}, status="${status}"`
+                            );
+
+                            // Total must match the uploaded document.
+                            expect(
+                                total,
+                                "batch total should match the uploaded document"
+                            ).to.eq(expectedTotal);
+
+                            expect(pending, "pending count").to.be.at.least(0);
+                            expect(processed, "processed count").to.be.at.least(0);
+                            expect(failed, "failed count").to.be.at.least(0);
+
+                            // While the batch is still running the app shows
+                            // "X of Y processing"; Y must be the document count.
+                            const progress = status.match(
+                                /(\d+)\s*(?:of|\/)\s*(\d+)/i
+                            );
+
+                            if (progress) {
+                                const inProgress = Number(progress[1]);
+                                const statusTotal = Number(progress[2]);
+
+                                expect(
+                                    statusTotal,
+                                    `status "${status}" should reference all uploaded transactions`
+                                ).to.eq(expectedTotal);
+
+                                expect(
+                                    inProgress,
+                                    `status "${status}" should not exceed the batch total`
+                                ).to.be.at.most(expectedTotal);
+                            } else if (/completed|successful|success/i.test(status)) {
+                                expect(
+                                    processed + failed,
+                                    `status "${status}" should account for every transaction`
+                                ).to.eq(expectedTotal);
+                            } else {
+                                expect(
+                                    status,
+                                    "batch status should be processing or completed"
+                                ).to.match(/processing|pending|completed|success|failed/i);
+                            }
+                        });
+                });
+            });
+        });
+    }
+
+    // Open the batch from the transactions table to inspect its individual
+    // transactions.
+    clickBatchId() {
+        cy.get("@batchId").then((batchId) => {
+            cy.contains("table tbody tr", batchId, { timeout: 30000 })
+                .find('a[href*="/transactions/batches/"]')
+                .first()
+                .should("be.visible")
+                .click();
+        });
+    }
+
+    // The batch detail page lists every transaction in the batch along with
+    // its own status (processing / pending / successful / failed, etc.).
+    validateBatchTransactionStatuses() {
+        const STATUS = /(?:^|\b)(processing|pending|successful|success|completed|failed|queued|reversed|initiated|paid)(?=\b|$)/i;
+
+        cy.get("@batchId").then((batchId) => {
+            cy.location("pathname", { timeout: 30000 }).should(
+                "include",
+                `/transactions/batches/${batchId}`
+            );
+
+            cy.get("@expectedBatchTransactionCount", { timeout: 30000 }).then(
+                (expected) => {
+                    // The table is populated by an async request, so the first
+                    // paint can hold fewer rows than the batch contains. Wait
+                    // for either every uploaded transaction to render, or one
+                    // full page of results (the table shows 10 per page).
+                    const PAGE_SIZE = 10;
+                    const expectedOnPage = Math.min(expected, PAGE_SIZE);
+
+                    cy.get("table", { timeout: 60000 })
+                        .should(($tables) => {
+                            const tables = [...$tables];
+                            const rowCount = Math.max(
+                                0,
+                                ...tables.map(
+                                    (table) =>
+                                        table.querySelectorAll("tbody tr").length
+                                )
+                            );
+
+                            expect(
+                                rowCount,
+                                `transaction rows rendered on the batch detail page (expected ${expectedOnPage} of ${expected})`
+                            ).to.be.at.least(expectedOnPage);
+
+                            // The footer ("Showing 2 of 2") reports the real
+                            // batch size behind the current page.
+                            const doc = tables[0] && tables[0].ownerDocument;
+                            const summary = doc
+                                ? (doc.body.innerText || "").match(
+                                      /showing\s+(\d+)\s+of\s+(\d+)/i
+                                  )
+                                : null;
+
+                            if (summary) {
+                                expect(
+                                    Number(summary[2]),
+                                    '"Showing X of Y" should reference every uploaded transaction'
+                                ).to.be.at.least(expected);
+                            }
+                        })
+                        .then(($tables) => {
+                            // If the page has more than one table, validate the
+                            // one that holds the most transaction rows.
+                            const transactionRows = [...$tables]
+                                .map((table) => [
+                                    ...table.querySelectorAll("tbody tr"),
+                                ])
+                                .sort((a, b) => b.length - a.length)[0] || [];
+
+                            const transactions = transactionRows.map((row) => {
+                                const text = row.innerText || "";
+                                const match = text.match(STATUS);
+                                return {
+                                    text: text.replace(/\s+/g, " ").trim(),
+                                    status: match ? match[1] : null,
+                                };
+                            });
+
+                            cy.log(
+                                `Batch ${batchId} detail rows: ` +
+                                    transactions
+                                        .map(
+                                            (t, i) =>
+                                                `${i + 1}=${t.status || "NO STATUS"}`
+                                        )
+                                        .join(", ")
+                            );
+
+                            expect(
+                                transactions.length,
+                                "transactions listed on the batch detail page"
+                            ).to.be.at.least(expectedOnPage);
+
+                            transactions.forEach((transaction, index) => {
+                                expect(
+                                    transaction.status,
+                                    `transaction ${index + 1} should show a status ("${transaction.text}")`
+                                ).to.not.be.null;
+
+                                expect(
+                                    transaction.status,
+                                    `transaction ${index + 1} status`
+                                ).to.match(STATUS);
+                            });
+                        });
+                }
+            );
         });
     }
 
@@ -911,8 +1148,12 @@ const baseUrl = Cypress.expose("baseUrl");
     }
 
     validateInvalidOtpError() {
+        // Production copy is "Invalid TOTP code. Please review and try again.",
+        // while older builds said "Invalid OTP". Accept both spellings.
         cy.get("p", { timeout: 30000 })
-            .contains(/invalid otp|Invalid OTP|OTP.*invalid|otp.*failed|OTP verification failed|Verification failed/)
+            .contains(
+                /invalid\s+(?:otp|totp)|(?:otp|totp).*(?:invalid|failed|incorrect)|verification failed/i
+            )
             .should("be.visible");
     }
 

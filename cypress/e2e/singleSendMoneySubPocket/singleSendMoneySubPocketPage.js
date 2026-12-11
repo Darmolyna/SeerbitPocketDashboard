@@ -102,7 +102,7 @@ class SubPocketSendMoneyPage {
         resendOtp: () =>
             cy.contains("span", "Resend"),
         invalidOtpError: () =>
-            cy.contains("Invalid OTP"),
+            cy.contains(/invalid\s+(?:otp|totp)|(?:otp|totp).*(?:invalid|failed|incorrect)/i),
 
         // Server errors
         transactionFailedError: () =>
@@ -332,8 +332,11 @@ class SubPocketSendMoneyPage {
     }
 
     validateInvalidOtpError() {
-        cy.contains("Invalid OTP", { timeout: 30000 })
-            .should("be.visible");
+        // Production copy is "Invalid TOTP code. Please review and try again."
+        cy.contains(
+            /invalid\s+(?:otp|totp)|(?:otp|totp).*(?:invalid|failed|incorrect)/i,
+            { timeout: 30000 }
+        ).should("be.visible");
     }
 
     validateSuccessfulTransaction() {

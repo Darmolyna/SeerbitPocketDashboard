@@ -78,6 +78,8 @@ Feature: Bulk Send Money
         And I should see the generated batch ID
         When I click the track payment status link
         Then I should see the batch payment status page
+        When I click the batch ID
+        Then I should see the status of each transaction in the batch
 
     # ============================
     # SUB POCKET — FULL FLOW
@@ -103,6 +105,8 @@ Feature: Bulk Send Money
         And I should see the generated batch ID
         When I click the track payment status link
         Then I should see the batch payment status page
+        When I click the batch ID
+        Then I should see the status of each transaction in the batch
 
     # ============================
     # INVALID OTP

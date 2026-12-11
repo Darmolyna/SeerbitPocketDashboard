@@ -61,8 +61,8 @@ export const testData = {
   ),
 
   // Primary pocket IDs
-  primaryPocketId: fromEnv("TEST_PRIMARY_POCKET_ID", "SBP0017146"),
-  fundedPocketId: fromEnv("TEST_FUNDED_POCKET_ID", "SBP0018808"),
+  primaryPocketId: fromEnv("TEST_PRIMARY_POCKET_ID", "SBP0000829"),// "SBP0017146"),
+  fundedPocketId: fromEnv("TEST_FUNDED_POCKET_ID", "SBP0000829"),//"SBP0018808"),
   secondaryPocketId: fromEnv("TEST_SECONDARY_POCKET_ID", "SBP0017144"),
   validationPocketId: fromEnv("TEST_VALIDATION_POCKET_ID", "SBP0000829"),
   usdPocketId: fromEnv("TEST_USD_POCKET_ID", "SBP0013153"),

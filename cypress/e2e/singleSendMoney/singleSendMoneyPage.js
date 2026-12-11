@@ -1394,8 +1394,12 @@ class SingleSendMoneyPage {
     }
 
     validateInvalidOtpError() {
+        // Production copy is "Invalid TOTP code. Please review and try again.",
+        // while older builds said "Invalid OTP". Accept both spellings.
         cy.get("p", { timeout: 30000 })
-            .contains(/invalid otp|Invalid OTP|OTP.*invalid|otp.*failed|OTP verification failed|Verification failed/)
+            .contains(
+                /invalid\s+(?:otp|totp)|(?:otp|totp).*(?:invalid|failed|incorrect)|verification failed/i
+            )
             .should("be.visible");
     }
 
